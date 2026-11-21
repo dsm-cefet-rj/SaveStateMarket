@@ -42,6 +42,10 @@ Rio de Janeiro -- RJ
 
 O presente relatório tem como objetivo confrontar rigorosamente os artefatos de software entregues pela equipe de Programação Web (PSW) contra a **Linha de Base de Escopo** homologada pelo planejamento de GPTI.
 
+> [!NOTE]
+> **Relatório de Situação Vinculado (Status Report):**  
+> Os dados executivos de acompanhamento contínuo, o detalhamento do apontamento de horas da equipe e os cálculos da Análise de Valor Agregado (EVA) correspondentes a este Marco 1 encontram-se registrados no documento autônomo `Status_Report_01.md`.
+
 Conforme as diretrizes metodológicas da disciplina:
 * **Papel de GPTI (Verificação):** A equipe de gerenciamento realiza a auditoria técnica, executa o software localmente, afere cada entrega contra os critérios observáveis do Dicionário da EAP e **emite uma recomendação fundamentada** ao patrocinador.
 * **Papel do Patrocinador (Aceite):** O aceite formal é decisão soberana do Patrocinador, após apreciação deste relatório e de sua própria verificação independente. **Nenhum item neste documento é declarado como "aceito" pela equipe de gerência.**
