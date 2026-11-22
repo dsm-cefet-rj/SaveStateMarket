@@ -5,18 +5,20 @@ import { useQueryClient } from "@tanstack/react-query";
 import Header from "../components/Header";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
-import { ordersApi, productsApi } from "../services/api";
+import { ordersApi } from "../services/api";
 import { formatShippingAddress, hasShippingAddress } from "../utils/address";
-import { createDemoPixPayload } from "../utils/pix";
+import { notify } from "../utils/toast";
+
+// Orientação ao comprador depois do pagamento aprovado.
+const NEXT_STEPS = [
+  "Acompanhe a compra em MINHAS COMPRAS, no seu perfil. O vendedor recebe o seu endereço e prepara o envio.",
+  "Ao receber, confira a mídia, a caixa e o manual: tudo o que o anúncio informava deve estar no pacote.",
+  "Fotografe ou grave a abertura do pacote. As imagens comprovam o estado em que o item chegou.",
+  "Se algo não bater com o anúncio, abra um ticket no suporte com as fotos. A equipe analisa e orienta o reembolso.",
+];
 
 const formatBRL = (amount) =>
   Number(amount || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-
-const createOrderId = () => {
-  const randomPart = globalThis.crypto?.randomUUID?.().replace(/-/g, "").slice(0, 8)
-    || Math.random().toString(36).slice(2, 10).toUpperCase();
-  return `ORD-${Date.now().toString(36).toUpperCase()}-${randomPart}`;
-};
 
 export default function Checkout() {
   const { user, isProfileSynced } = useAuth();
@@ -31,8 +33,8 @@ export default function Checkout() {
   const [isCodeCopied, setIsCodeCopied] = useState(false);
   const [actionError, setActionError] = useState("");
   const [pollingError, setPollingError] = useState("");
-  const [listingCleanupError, setListingCleanupError] = useState("");
 
+  // Estimativa para a tela; o total que vale é o calculado pelo servidor.
   const total = items.reduce(
     (sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1),
     0,
@@ -56,12 +58,11 @@ export default function Checkout() {
         if (latestOrder.status === "approved") {
           window.clearInterval(intervalId);
           setPaymentApproved(true);
+          notify.success("Pagamento aprovado.");
           clearCart();
-
-          const productIds = [...new Set((latestOrder.items || []).map((item) => item.product_id).filter(Boolean))];
-          void Promise.all(productIds.map((productId) => productsApi.remove(productId)))
-            .then(() => queryClient.invalidateQueries({ queryKey: ["products"] }))
-            .catch(() => setListingCleanupError("Pagamento aprovado, mas alguns anúncios não puderam ser removidos."));
+          // Os anúncios vendidos já foram retirados do catálogo pelo servidor.
+          queryClient.invalidateQueries({ queryKey: ["products"] });
+          queryClient.invalidateQueries({ queryKey: ["orders"] });
         }
       } catch (error) {
         if (active) setPollingError(error.message || "Falha ao consultar o pedido.");
@@ -90,33 +91,10 @@ export default function Checkout() {
 
     setActionError("");
     setIsCreatingOrder(true);
-    const id = createOrderId();
-    const orderItems = items.map((item) => {
-      const quantity = Number(item.quantity || 1);
-      const unitPrice = Number(item.price || 0);
-      return {
-        product_id: item.id,
-        title: item.title,
-        platform: item.platform,
-        image_url: item.image_url,
-        seller_id: item.seller_id || null,
-        seller_handle: item.seller_handle || null,
-        quantity,
-        unit_price: unitPrice,
-        subtotal: unitPrice * quantity,
-      };
-    });
+    // O cliente manda só os anúncios e as quantidades. Preço, total, comprador,
+    // endereço e o PIX são definidos pelo servidor.
     const orderData = {
-      id,
-      items: orderItems,
-      total,
-      payment_method: "PIX",
-      status: "pending",
-      pix_copy_paste: createDemoPixPayload(total, id),
-      buyer_id: user.id,
-      buyer_handle: user.handle,
-      shipping_address: { ...user.shipping_address },
-      created_at: new Date().toISOString(),
+      items: items.map((item) => ({ product_id: item.id, quantity: Number(item.quantity || 1) })),
     };
 
     try {
@@ -125,6 +103,7 @@ export default function Checkout() {
       setOrderStatus(createdOrder.status);
     } catch (error) {
       setActionError(error.message || "Não foi possível registrar o pedido.");
+      notify.error(error.message || "Não foi possível registrar o pedido.");
     } finally {
       setIsCreatingOrder(false);
     }
@@ -144,12 +123,10 @@ export default function Checkout() {
     setActionError("");
     setIsSimulatingApproval(true);
     try {
-      await ordersApi.update(order.id, {
-        status: "approved",
-        approved_at: new Date().toISOString(),
-      });
+      await ordersApi.update(order.id, { status: "approved" });
     } catch (error) {
       setActionError(error.message || "Não foi possível simular a aprovação.");
+      notify.error(error.message || "Não foi possível simular a aprovação.");
     } finally {
       setIsSimulatingApproval(false);
     }
@@ -165,18 +142,18 @@ export default function Checkout() {
 
   if (!user) {
     return (
-      <div className="min-h-screen pb-28 text-slate-100 bg-noir-950 font-code">
+      <div className="min-h-screen pb-nav text-slate-100 bg-noir-950 font-code">
         <Header title="PIX" titleHighlight="CHECKOUT" subtitle="AUTENTICAÇÃO NECESSÁRIA" backLink="/" backText="<< FEED" />
         <main className="max-w-md mx-auto px-4 pt-6 text-center space-y-4">
           <p className="text-xs text-slate-300">Entre na sua conta para continuar com o pagamento.</p>
-          <Link to="/login" className="inline-block px-4 py-2 bg-neon-cyan text-noir-950 text-xs font-black">ENTRAR</Link>
+          <Link to="/entrar" className="inline-block px-4 py-2 bg-neon-cyan text-noir-950 text-xs font-black">ENTRAR</Link>
         </main>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen pb-28 text-slate-100 bg-noir-950 font-code">
+    <div className="min-h-screen pb-nav text-slate-100 bg-noir-950 font-code">
       <Header title="PIX" titleHighlight="CHECKOUT" subtitle="FINALIZAÇÃO DE PEDIDO // AMBIENTE DEMONSTRATIVO" backLink="/" backText="<< FEED" />
 
       <main className="max-w-xl mx-auto px-4 pt-5 space-y-4">
@@ -186,8 +163,28 @@ export default function Checkout() {
             <h1 className="text-lg font-black text-white">PAGAMENTO APROVADO</h1>
             <p className="text-xs text-slate-300">Pagamento realizado com sucesso! O carrinho foi esvaziado e os anúncios foram removidos do catálogo.</p>
             <p className="font-pixel text-xl text-neon-mint">{formatBRL(order.total)}</p>
-            {listingCleanupError && <p role="alert" className="text-xs text-neon-amber">{listingCleanupError}</p>}
-            <Link to="/" className="inline-block px-4 py-2 bg-neon-mint text-noir-950 text-xs font-black">VOLTAR AO CATÁLOGO</Link>
+
+            <div className="border border-slate-700 bg-noir-950 p-4 text-left space-y-2">
+              <h2 className="text-xs font-bold text-neon-cyan">PRÓXIMOS PASSOS</h2>
+              <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-slate-300">
+                {NEXT_STEPS.map((step) => <li key={step}>{step}</li>)}
+              </ol>
+              <p className="text-xs text-slate-400">
+                Problema com a entrega?{" "}
+                <Link to="/support" className="text-neon-cyan underline">Abrir ticket de suporte</Link>
+                {" "}(informe o número do pedido {order.id}).
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
+              <Link to={`/profile?pedido=${encodeURIComponent(order.id)}`}
+                className="inline-flex min-h-[40px] items-center justify-center px-4 py-2 border border-neon-cyan text-neon-cyan text-xs font-black hover:bg-neon-cyan/10">
+                VER MINHA COMPRA
+              </Link>
+              <Link to="/" className="inline-flex min-h-[40px] items-center justify-center px-4 py-2 bg-neon-mint text-noir-950 text-xs font-black">
+                VOLTAR AO CATÁLOGO
+              </Link>
+            </div>
           </section>
         ) : order ? (
           <section className="bg-noir-900 border-2 border-neon-cyan p-5 chamfer-box space-y-4">

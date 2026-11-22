@@ -4,8 +4,8 @@
       "id": "7d8cd670-0000-0000-0000-000000000000",
       "handle": "@K3nji_Zero",
       "email": "k3nji@null-exchange.net",
-      "password_hash": "supersecretpassword",
-      "reputation": 4.98,
+      "password_hash": "$2b$10$35DQPpti8VZUAovvW3R6L.xvhXXR2tmCGdpaNqPIl6YJTl2RvBTLW",
+      "reputation": 5,
       "total_transactions": 42,
       "success_rate": 98.4,
       "vault_balance": 540,
@@ -26,7 +26,7 @@
       "id": "8f31c92a-0000-0000-0000-000000000001",
       "handle": "@Lume",
       "email": "lume@null-exchange.net",
-      "password_hash": "123456",
+      "password_hash": "$2b$10$vuwp5MGwj35QoEPPorK3/e92E9AQ2aa.rqCKR5xLp.j2vUFfna7cG",
       "reputation": 5,
       "total_transactions": 15,
       "success_rate": 100,
@@ -35,13 +35,29 @@
       "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
       "shipping_address": {
         "postal_code": "20514485",
-        "street": "Rua josé Higino",
+        "street": "Rua José Higino",
         "number": "231",
         "complement": "ap 321",
         "neighborhood": "Tijuca",
         "city": "Rio de Janeiro",
-        "state": "Rj"
-      }
+        "state": "RJ"
+      },
+      "account_status": "active"
+    },
+    {
+      "id": "0cbb05dd-1c51-4daf-8aa2-14404d6ab28e",
+      "handle": "@admin",
+      "email": "admin",
+      "password_hash": "$2b$10$tHHJFsN8YQmSBjHp/s2qj.OJHIXd7VPVUs2Fa1u/a4E7MwZNYeluW",
+      "shipping_address": null,
+      "role": "admin",
+      "account_status": "active",
+      "reputation": 5,
+      "total_transactions": 0,
+      "success_rate": 100,
+      "vault_balance": 0,
+      "clearance_level": "LEVEL_3",
+      "created_at": "2026-11-03T14:56:39.915Z"
     }
   ],
   "orders": [
@@ -109,6 +125,47 @@
       },
       "created_at": "2026-11-01T01:41:23.594Z",
       "approved_at": "2026-11-01T01:41:26.781Z"
+    },
+    {
+      "id": "ORD-MVX6RJ7T-d8dace69",
+      "items": [
+        {
+          "product_id": "prod-005",
+          "title": "The Legend of Zelda: Ocarina of Time",
+          "platform": "N64 (CART)",
+          "image_url": "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80",
+          "seller_id": "8f31c92a-0000-0000-0000-000000000001",
+          "seller_handle": "@Lume",
+          "quantity": 1,
+          "unit_price": 280,
+          "subtotal": 280
+        }
+      ],
+      "total": 280,
+      "payment_method": "PIX",
+      "status": "approved",
+      "pix_copy_paste": "00020101021226540014br.gov.bcb.pix0132checkout@savestatemarket.invalid5204000053039865406280.005802BR5916SAVESTATE MARKET6009SAO PAULO62230519ORDMVX6RJ7TD8DACE69630450D4",
+      "buyer_id": "7d8cd670-0000-0000-0000-000000000000",
+      "buyer_handle": "@K3nji_Zero",
+      "shipping_address": {
+        "postal_code": "28547792",
+        "street": "Rua dos alfeneiros",
+        "number": "42",
+        "complement": "perto do harry potter",
+        "neighborhood": "Hogwarts da silva",
+        "city": "Londres",
+        "state": "LN"
+      },
+      "created_at": "2026-11-01T02:03:28.649Z",
+      "approved_at": "2026-11-01T02:03:29.442Z",
+      "delivery_cancellations": [
+        {
+          "seller_id": "8f31c92a-0000-0000-0000-000000000001",
+          "refund_id": "RFD-MVX6S1ZV-4JVOVY",
+          "status": "cancelled",
+          "cancelled_at": "2026-11-01T02:03:53.040Z"
+        }
+      ]
     }
   ],
   "refunds": [
@@ -127,10 +184,34 @@
       ],
       "amount": 95,
       "payment_method": "PIX",
-      "status": "paid",
+      "status": "released",
       "pix_copy_paste": "00020101021226540014br.gov.bcb.pix0132checkout@savestatemarket.invalid520400005303986540595.005802BR5916SAVESTATE MARKET6009SAO PAULO62210517RFDMVX6BGMF0TVGEN6304E47E",
       "created_at": "2026-11-01T01:50:58.841Z",
-      "paid_at": "2026-11-01T01:51:18.996Z"
+      "paid_at": "2026-11-01T01:51:18.996Z",
+      "released_at": "2026-11-01T01:51:18.996Z",
+      "released_by": "MIGRACAO"
+    },
+    {
+      "id": "RFD-MVX6S1ZV-4JVOVY",
+      "order_id": "ORD-MVX6RJ7T-d8dace69",
+      "seller_id": "8f31c92a-0000-0000-0000-000000000001",
+      "seller_handle": "@Lume",
+      "buyer_id": "7d8cd670-0000-0000-0000-000000000000",
+      "buyer_handle": "@K3nji_Zero",
+      "item_ids": [
+        "prod-005"
+      ],
+      "item_titles": [
+        "The Legend of Zelda: Ocarina of Time"
+      ],
+      "amount": 280,
+      "payment_method": "PIX",
+      "status": "released",
+      "pix_copy_paste": "00020101021226540014br.gov.bcb.pix0132checkout@savestatemarket.invalid5204000053039865406280.005802BR5916SAVESTATE MARKET6009SAO PAULO62210517RFDMVX6S1ZV4JVOVY63046A0D",
+      "created_at": "2026-11-01T02:03:53.020Z",
+      "paid_at": "2026-11-01T02:04:08.254Z",
+      "released_at": "2026-11-01T02:04:08.254Z",
+      "released_by": "MIGRACAO"
     }
   ],
   "products": [
@@ -149,20 +230,6 @@
       "image_url": "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80"
     },
     {
-      "id": "prod-005",
-      "created_at": "2026-09-10T16:30:00.000Z",
-      "seller_handle": "@Lume",
-      "seller_id": "8f31c92a-0000-0000-0000-000000000001",
-      "title": "The Legend of Zelda: Ocarina of Time",
-      "platform": "N64 (CART)",
-      "has_box": false,
-      "has_manual": false,
-      "is_functional": true,
-      "price": 280,
-      "condition_tag": "[USED]",
-      "image_url": "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80"
-    },
-    {
       "id": "prod-006",
       "created_at": "2026-09-11T09:45:00.000Z",
       "seller_handle": "@Lume",
@@ -175,6 +242,21 @@
       "price": 40,
       "condition_tag": "[DEFECTIVE]",
       "image_url": "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      "price": 240,
+      "has_box": true,
+      "has_manual": true,
+      "is_functional": true,
+      "game_id": "game-002",
+      "title": "Chrono Trigger",
+      "platform": "SNES (CART)",
+      "condition_tag": "[CIB // 9.5]",
+      "image_url": "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80",
+      "seller_handle": "@Lume",
+      "seller_id": "8f31c92a-0000-0000-0000-000000000001",
+      "created_at": "2026-10-31T18:37:00.097Z",
+      "id": "1rKQQpx"
     }
   ],
   "games": [
@@ -338,7 +420,7 @@
       "ref_key": "gran turismo 2",
       "title": "Gran Turismo 2",
       "source": "CheapShark",
-      "fetched_at": "2026-10-31T15:29:00.298Z",
+      "fetched_at": "2026-11-02T21:29:56.628Z",
       "found": false,
       "source_game_id": null,
       "matched_title": null,
@@ -353,7 +435,7 @@
       "ref_key": "the legend of zelda ocarina of time",
       "title": "The Legend of Zelda: Ocarina of Time",
       "source": "CheapShark",
-      "fetched_at": "2026-10-31T15:29:00.342Z",
+      "fetched_at": "2026-11-02T21:29:56.619Z",
       "found": false,
       "source_game_id": null,
       "matched_title": null,
@@ -383,30 +465,30 @@
       "ref_key": "chrono trigger",
       "title": "Chrono Trigger",
       "source": "CheapShark",
-      "fetched_at": "2026-10-31T15:29:00.384Z",
+      "fetched_at": "2026-11-02T21:29:56.654Z",
       "found": true,
       "source_game_id": "178613",
       "matched_title": "CHRONO TRIGGER",
       "steam_app_id": "613830",
       "price_usd": 14.99,
-      "usd_brl": 5.4397,
+      "usd_brl": 5.4366,
       "fx_estimated": false,
-      "price_brl": 81.54,
+      "price_brl": 81.49,
       "id": 4
     },
     {
       "ref_key": "crash bandicoot",
       "title": "Crash Bandicoot",
       "source": "CheapShark",
-      "fetched_at": "2026-10-31T15:29:00.384Z",
+      "fetched_at": "2026-11-02T21:29:56.470Z",
       "found": true,
       "source_game_id": "179004",
       "matched_title": "Crash Bandicoot N. Sane Trilogy",
       "steam_app_id": "731490",
       "price_usd": 39.99,
-      "usd_brl": 5.4397,
+      "usd_brl": 5.4366,
       "fx_estimated": false,
-      "price_brl": 217.53,
+      "price_brl": 217.41,
       "id": 5
     },
     {
@@ -445,33 +527,21 @@
       "badge": "[VERIFIED_ESCROW]"
     }
   ],
-  "tickets": [
-    {
-      "id": "TCK-MVWKIYJ3",
-      "author_id": "8f31c92a-0000-0000-0000-000000000001",
-      "author_handle": "@Lume",
-      "category": "PRICE_DISCREPANCY",
-      "priority": "CRITICAL",
-      "subject": "To testando os tickets",
-      "description": "Super teste insano de ticket enviado",
-      "status": "OPEN",
-      "created_at": "2026-10-31T15:40:57.039Z"
-    }
-  ],
+  "tickets": [],
   "offers": [
     {
       "id": "OFF-101",
       "product_id": "prod-003",
       "product_title": "Chrono Trigger",
       "original_price": 350,
-      "offered_price": 0.01,
+      "offered_price": 250,
       "buyer_id": "8f31c92a-0000-0000-0000-000000000001",
       "buyer_handle": "@Lume",
       "seller_id": "7d8cd670-0000-0000-0000-000000000000",
       "seller_handle": "@K3nji_Zero",
-      "status": "REJECTED",
+      "status": "COUNTER_OFFER",
       "last_action_by": "8f31c92a-0000-0000-0000-000000000001",
-      "updated_at": "2026-10-30T12:03:52.738Z"
+      "updated_at": "2026-10-31T18:35:52.502Z"
     },
     {
       "id": "OFF-102",
@@ -503,6 +573,21 @@
       "payment_method": "PIX",
       "payment_status": "CONFIRMED_DEMO",
       "paid_at": "2026-11-01T01:15:58.761Z"
+    },
+    {
+      "id": "OFF-45bf1d6417ff",
+      "product_id": "1rKQQpx",
+      "product_title": "Chrono Trigger",
+      "original_price": 240,
+      "offered_price": 220,
+      "buyer_id": "0cbb05dd-1c51-4daf-8aa2-14404d6ab28e",
+      "buyer_handle": "@admin",
+      "seller_id": "8f31c92a-0000-0000-0000-000000000001",
+      "seller_handle": "@Lume",
+      "status": "PENDING",
+      "last_action_by": "0cbb05dd-1c51-4daf-8aa2-14404d6ab28e",
+      "created_at": "2026-11-06T23:12:04.184Z",
+      "updated_at": "2026-11-06T23:12:04.184Z"
     }
   ],
   "messages": [
@@ -523,23 +608,15 @@
       "timestamp": "2026-10-04T11:00:00.000Z"
     },
     {
-      "id": "SYS-MVUXBWMS",
+      "id": "SYS-MVWQRWVQ",
       "offer_id": "OFF-101",
       "sender_id": "SYSTEM",
       "sender_handle": "PROTOCOL_BOT",
-      "text": "[SISTEMA]: Contraproposta enviada no valor de R$ 0.01",
-      "timestamp": "2026-10-30T12:03:50.644Z"
+      "text": "[SISTEMA]: Contraproposta enviada no valor de R$ 250.00",
+      "timestamp": "2026-10-31T18:35:52.502Z"
     },
     {
-      "id": "SYS-MVUXBY8Y",
-      "offer_id": "OFF-101",
-      "sender_id": "SYSTEM",
-      "sender_handle": "PROTOCOL_BOT",
-      "text": "[SISTEMA]: Proposta RECUSADA por @Lume",
-      "timestamp": "2026-10-30T12:03:52.738Z"
-    },
-    {
-      "id": "SYS-MVUXC0ZF",
+      "id": "SYS-MVWQS4L9",
       "offer_id": "OFF-102",
       "sender_id": "SYSTEM",
       "sender_handle": "PROTOCOL_BOT",
@@ -553,6 +630,54 @@
       "sender_handle": "PROTOCOL_BOT",
       "text": "[SISTEMA]: Pagamento PIX simulado confirmado no valor de R$ 350.00.",
       "timestamp": "2026-11-01T01:15:58.761Z"
+    },
+    {
+      "id": "MSG-42e09d07fe1d",
+      "offer_id": "OFF-45bf1d6417ff",
+      "sender_id": "0cbb05dd-1c51-4daf-8aa2-14404d6ab28e",
+      "sender_handle": "@admin",
+      "text": "esse valor em dinheiro amanha no nova america rola?",
+      "timestamp": "2026-11-06T23:12:04.189Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "NTF-344b3c10a0ee",
+      "user_id": "8f31c92a-0000-0000-0000-000000000001",
+      "type": "OFFER",
+      "title": "Nova proposta recebida",
+      "body": "@admin ofereceu R$ 220.00 por \"Chrono Trigger\".",
+      "link": "/offers",
+      "read": false,
+      "created_at": "2026-11-06T23:12:04.185Z"
+    }
+  ],
+  "price_alerts": [
+    {
+      "id": "ALR-51b989880dbc",
+      "user_id": "7d8cd670-0000-0000-0000-000000000000",
+      "title": "Donkey Kong Country",
+      "platform": "SNES (CART)",
+      "target_price": 150,
+      "active": true,
+      "created_at": "2026-11-03T12:16:51.750Z"
+    }
+  ],
+  "reports": [
+    {
+      "id": "RPT-681C72B745F4",
+      "product_id": "1rKQQpx",
+      "product_title": "Chrono Trigger",
+      "seller_id": "8f31c92a-0000-0000-0000-000000000001",
+      "seller_handle": "@Lume",
+      "reason": "FALSIFICADO",
+      "details": "FAKE",
+      "reporter_id": "7d8cd670-0000-0000-0000-000000000000",
+      "reporter_handle": "@K3nji_Zero",
+      "status": "DISMISSED",
+      "created_at": "2026-11-03T14:57:59.334Z",
+      "resolved_at": "2026-11-03T14:58:15.533Z",
+      "resolved_by": "0cbb05dd-1c51-4daf-8aa2-14404d6ab28e"
     }
   ]
 }
