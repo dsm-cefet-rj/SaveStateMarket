@@ -1,0 +1,301 @@
+# CENTRO FEDERAL DE EDUCAÇÃO TECNOLÓGICA CELSO SUCKOW DA FONSECA -- CEFET/RJ
+
+Curso de Graduação
+
+## GERÊNCIA DE PROJETOS DE TI
+
+### SAVESTATE MARKET
+Artefato 07: Relatório de Acompanhamento de Avanço e Verificação de Escopo — Marco 2 (M2)
+
+---
+
+**Grupo:** Grupo 3 (Grupo D)
+
+**Integrantes de Desenvolvimento (PSW):**
+- Bernardo Dias Borio  
+- Luciano Cunha Damaso Mello  
+- Matheus Dinis Francellino  
+
+**Gerente de Projeto:** Gustavo Andrade de Souza  
+
+**Equipe de Gerenciamento (GPTI):**
+- Gustavo Andrade de Souza  
+- Letícia Mendonça dos Santos  
+- Maria Clara Mousinho de Salles  
+- Rafael Barrionuevo de Souza  
+
+**Professor:** Diogo Silveira Mendonça  
+
+**Data de Status:** 16/11/2026 *(Data de consolidação do avanço pós-Marco 2)*  
+**Período Coberto:** 06/10/2026 a 16/11/2026  
+**Repositório Auditado:** `https://github.com/madinni/SaveStateMarket` (Commit de corte: `c0ccdc3`)  
+**Base de Confronto:** Plano do Projeto, EAP (Linha de Base do MVP), Dicionário da EAP e Relatório do Marco 1  
+
+Rio de Janeiro -- RJ  
+2026
+
+---
+
+# Relatório de Acompanhamento de Avanço e Verificação de Escopo — Marco 2 (M2)
+
+## 1. Finalidade do Relatório e Governança
+
+O presente artefato tem por finalidade consolidar a **atualização dos dados de avanço físico e técnico** do projeto SaveState Market após a conclusão do ciclo de desenvolvimento do Marco 2 (M2), servindo como base formal de auditoria e verificação de escopo para encerramento do MVP.
+
+> [!NOTE]
+> **Relatórios de Situação Vinculados (Status Reports):**  
+> Para fins de organização e rastreabilidade metodológica, os relatórios executivos de acompanhamento contínuo e a Análise de Valor Agregado (EVA) com o detalhamento das horas de cada membro foram divididos em arquivos separados:  
+> - `Status_Report_02.md`: Aferição da transição intermediária e resolução das questões da AV1 (Semanas S11–S12 — até 02/11/2026);  
+> - `Status_Report_03.md`: Aferição da entrega técnica do Marco 2, migração PostgreSQL, segurança e testes (Semanas S13–S14 — até 16/11/2026);  
+> - `Status_Report_04.md` (Pendente): Conforme diretriz do Prof. Diogo Mendonça, consistirá na atualização final do Status Report 03 e será emitido estritamente na data de encerramento formal do projeto.
+
+Em alinhamento às diretrizes de Governança de GPTI:
+1. **Auditoria de Escopo e Fechamento de Pendências:** Registra o encerramento formal das 6 não-conformidades apontadas no Marco 1 (Questões **ISS-01 a ISS-06**).
+2. **Homologação da Transição Tecnológica:** Audita a substituição da infraestrutura simulada com `json-server` pela **API REST própria em Node.js/Express**, com persistência relacional em **PostgreSQL**, autenticação **JWT** e validação de esquemas via **Zod**.
+3. **Mapeamento de Avanço Físico:** Atualiza o percentual de conclusão de cada pacote de trabalho da EAP e estabelece o **Valor Planejado (PV)** correspondente, preparando a base para recepção das horas reais apontadas pela equipe (AC) e apuração dos índices de desempenho (SPI e CPI).
+
+---
+
+## 2. Situação Geral do Projeto no Marco 2
+
+### 🟢 Semáforo: VERDE (Avanço Pleno e Critérios Atendidos)
+
+**Justificativa fundamentada em fatos do escopo e código-fonte:**  
+A equipe de desenvolvimento (PSW) superou com êxito todas as ressalvas que mantinham o projeto em status Amarelo no Marco 1. Foram implementadas e validadas as entregas centrais do MVP e a infraestrutura definitiva da aplicação:
+1. **Catálogo Estruturado e Cadastro Assistido (EAP 4.2 e 4.3):** Carga inicial de títulos de referência com persistência relacional e seleção obrigatória por catálogo no formulário de criação de anúncios.
+2. **Benchmark de Preços Dinâmico (EAP 4.5):** Integração com a API externa CheapShark e conversão cambial em tempo real (AwesomeAPI USD→BRL), com cache local de 24h e apresentação comparativa na tela de detalhes e no feed.
+3. **Módulo de Transações e Pedidos Completo (EAP 4.7):** Implementação de carrinho de compras, checkout com geração de PIX simulado, criação autônoma de pedidos (`orders`), gestão de status da entrega e fluxo de cancelamento com reembolso.
+4. **API Própria e Segurança de Produção:** Desenvolvimento completo do backend (`server/`), migração do banco para PostgreSQL, senhas com hash bcrypt, autenticação JWT via Passport, rate limiting e bateria abrangente de testes automatizados (`server/tests/`).
+
+---
+
+## 3. Avanço Físico Pacote por Pacote da EAP
+
+A tabela a seguir apresenta o status atualizado de cada pacote de trabalho homologado no Dicionário da EAP, seu Valor Planejado (PV em horas estimadas conforme Dicionário) e a evidência observável no repositório:
+
+| Código EAP | Pacote de Trabalho | Horas (PV) | Status Atual | % Físico | Evidência Técnica no Repositório (`c0ccdc3`) |
+|---|---|:---:|:---:|:---:|---|
+| **EAP 1.1** | Termo de Abertura | 20h | 🟢 Concluído | 100% | TAP formalizado e aprovado em `[GERÊNCIA DE TI]/02_Termo_de_Abertura_do_Projeto.md`. |
+| **EAP 1.2** | Plano do Projeto | 25h | 🟢 Concluído | 100% | Cronograma, matriz de esforço (35h/sem.) e matriz de riscos homologados em `03_Plano_do_Projeto.md`. |
+| **EAP 1.3** | Acompanhamento do Projeto | 20h | 🟡 Em andamento | 85% | Controle contínuo de sprints, relatórios de marco e preparação dos Status Reports 2 e 3. |
+| **EAP 1.4** | Gerenciamento de Riscos | 15h | 🟢 Concluído | 100% | Riscos de integração de preços e segurança mitigados no código com cache e JWT. |
+| **EAP 2.1** | Levantamento de Requisitos | 10h | 🟢 Concluído | 100% | Requisitos RF01–RF10 e RNF01–RNF06 documentados na matriz de rastreabilidade. |
+| **EAP 2.2** | Definição do Escopo | 8h | 🟢 Concluído | 100% | Limites de dentro/fora do MVP aprovados na seção 2.3 do Termo de Abertura. |
+| **EAP 2.3** | Priorização do MVP | 6h | 🟢 Concluído | 100% | Foco prioritário no fluxo RF01–RF07 executado pela PSW. |
+| **EAP 2.4** | Critérios de Sucesso e Aceite | 6h | 🟢 Concluído | 100% | Critérios observáveis definidos e auditados no Dicionário da EAP. |
+| **EAP 3.1** | Arquitetura Inicial / Definitiva | 12h | 🟢 Concluído | 100% | Stack evoluída: React 18 + Tailwind v3 + Express 5 + PostgreSQL + Passport JWT. |
+| **EAP 3.2** | Protótipo / Interface Final | 12h | 🟢 Concluído | 100% | Telas concluídas com design neo-noir/CRT, toggle de scanlines e componentes modulares. |
+| **EAP 3.3** | Modelagem dos Dados | 10h | 🟢 Concluído | 100% | Esquema relacional estruturado em `server/store.js` com tabelas, JSONB e índices únicos. |
+| **EAP 3.4** | Fluxo de Navegação | 6h | 🟢 Concluído | 100% | Rotas protegidas via `RequireAuth.jsx`, navegação mobile (`Navbar.jsx`) e desktop (`DesktopNav.jsx`). |
+| **EAP 4.1.1** | Cadastro de Usuário | 15h | 🟢 Concluído | 100% | Rota `POST /auth/register` com hash bcrypt, endereço de entrega completo e validação Zod. |
+| **EAP 4.1.2** | Autenticação | 15h | 🟢 Concluído | 100% | Rota `POST /auth/login` com emissão de token JWT (1h de validade) e `ChangePasswordForm.jsx`. |
+| **EAP 4.2.1** | Estrutura do Catálogo | 8h | 🟢 Concluído | 100% | Coleção de jogos modelada no backend (`server/catalog.js`) com persistência em PostgreSQL. |
+| **EAP 4.2.2** | Carga Inicial de Dados | 7h | 🟢 Concluído | 100% | Catálogo com mais de 20 títulos reais abrangendo SNES, N64, PS1, PS2, Xbox 360 e Switch. |
+| **EAP 4.3.1** | Cadastro Assistido de Anúncio | 20h | 🟢 Concluído | 100% | `DropAsset.jsx` com seleção obrigatória de jogo do catálogo e checklist de conservação. |
+| **EAP 4.3.2** | Publicação do Anúncio | 15h | 🟢 Concluído | 100% | Persistência via `POST /products` no PostgreSQL com compressão de imagem no cliente. |
+| **EAP 4.3.3** | Gerenciamento de Anúncios | 15h | 🟢 Concluído | 100% | Componente `OwnerActions.jsx` permitindo edição e exclusão de anúncios pelo proprietário. |
+| **EAP 4.4.1** | Pesquisa por Título e Plataforma | 12h | 🟢 Concluído | 100% | Filtro dinâmico no `MarketFeed.jsx` por mídia e busca textual reativa. |
+| **EAP 4.4.2** | Filtros de Busca | 8h | 🟢 Concluído | 100% | Filtros refinados por categoria de console/mídia e integração com alertas de preço. |
+| **EAP 4.4.3** | Visualização Detalhada | 10h | 🟢 Concluído | 100% | `ProductDetails.jsx` com dados completos, fotos, badges de conservação e benchmark. |
+| **EAP 4.5.1** | Integração com Fonte Externa | 15h | 🟢 Concluído | 100% | Serviço `server/catalog.js` e `priceReference.js` integrados à CheapShark e AwesomeAPI. |
+| **EAP 4.5.2** | Consulta e Apresentação de Preço | 10h | 🟢 Concluído | 100% | Componente `PriceBenchmark.jsx` renderizado com percentual comparativo e cache de 24h. |
+| **EAP 4.6.1** | Envio e Recebimento de Oferta | 25h | 🟢 Concluído | 100% | Modal em `ProductDetails.jsx` enviando `POST /offers`, com listagem no `NegotiationDesk.jsx`. |
+| **EAP 4.6.2** | Aceite ou Recusa | 15h | 🟢 Concluído | 100% | Mesa P2P com contraproposta, aceite/recusa e bloqueio estrito de auto-aceite. |
+| **EAP 4.7.1** | Registro do Pedido | 15h | 🟢 Concluído | 100% | Entidade autônoma de pedidos (`orders`), checkout com PIX simulado e remoção do catálogo. |
+| **EAP 4.7.2** | Acompanhamento da Transação | 10h | 🟢 Concluído | 100% | Acompanhamento via perfil do operador, notificações de venda, cancelamento e reembolso. |
+| **EAP 5.1** | Testes Funcionais | 8h | 🟢 Concluído | 100% | Suíte completa em `server/tests/api.test.mjs` cobrindo autenticação, produtos, ofertas e checkout. |
+| **EAP 5.2** | Testes de Responsividade | 4h | 🟢 Concluído | 100% | Layout validado em smartphone, tablet e desktop com componentes responsivos específicos. |
+| **EAP 5.3** | Validação do MVP | 6h | 🟢 Concluído | 100% | Fluxo ponta a ponta validado: cadastro → anúncio → benchmark → negociação → compra PIX. |
+| **EAP 5.4** | Correção de Falhas | 5h | 🟢 Concluído | 100% | Correções aplicadas em commits recentes (`c0ccdc3`), sanitização de dados e testes de segurança. |
+| **EAP 5.5** | Versão Final | 4h | 🟢 Concluído | 100% | Código estável no branch `main`, com documentação e scripts de execução consolidados. |
+| **EAP 5.6** | Documentação e Encerramento | 3h | 🟡 Em andamento | 70% | Consolidação documental final, pendente apenas do fechamento formal dos relatórios de status. |
+| **TOTAL** | **Escopo Consolidado** | **395h** | — | **98.5%** | **Avanço físico global de 98,5% do projeto.** |
+
+---
+
+## 4. Fechamento das Não-Conformidades da AV1 (Issues Log)
+
+Todas as 6 questões registradas no Relatório de Verificação de Escopo do Marco 1 foram integralmente sanadas pela equipe de desenvolvimento:
+
+| ID Questão | Pacote Afetado | Descrição da Não-Conformidade | Status Marco 1 | Solução Adotada e Evidência Técnica (Marco 2) | Status Atual |
+|:---:|:---:|---|:---:|---|:---:|
+| **ISS-01** | EAP 4.2 | Ausência da coleção `/games` com carga inicial de 20 títulos. | 🔴 Aberta | Implementado módulo de catálogo com mais de 20 títulos e capas (`server/catalog.js` e PostgreSQL). | 🟢 **Encerrada** |
+| **ISS-02** | EAP 4.3.1 | Formulário `DropAsset.jsx` com texto livre em vez de seleção por catálogo. | 🔴 Aberta | Campo transformado em `<select>` estruturado por plataforma que consome o catálogo base. | 🟢 **Encerrada** |
+| **ISS-03** | EAP 4.3.3 | Ausência de interface para edição e remoção de anúncios ativos. | 🔴 Aberta | Componente `OwnerActions.jsx` e rotas `/products/:id` (PATCH e DELETE) com validação de titularidade. | 🟢 **Encerrada** |
+| **ISS-04** | EAP 4.4.2 | Filtros de busca restritos a botões de plataforma. | 🔴 Aberta | Filtros aprimorados no `MarketFeed.jsx` com busca textual, categorias e alertas de preço-alvo. | 🟢 **Encerrada** |
+| **ISS-05** | EAP 4.5 | Ausência de benchmark de preços em `ProductDetails.jsx`. | 🔴 Aberta | Integração com CheapShark API + conversão USD/BRL em tempo real e cache de 24h em `PriceBenchmark.jsx`. | 🟢 **Encerrada** |
+| **ISS-06** | EAP 4.7 | Aceite de oferta não gerava registro autônomo na coleção de transações. | 🔴 Aberta | Criação do fluxo de Checkout, carrinho (`CartContext.jsx`), geração de pedidos (`orders`) e PIX simulado. | 🟢 **Encerrada** |
+
+---
+
+## 5. Evolução Arquitetural e Tratamento de Segurança
+
+Em resposta à auditoria técnica realizada sobre as vulnerabilidades de elevação de privilégios e uso de mock server:
+1. **Eliminação do `json-server`:** A aplicação agora opera com servidor Express próprio e banco relacional PostgreSQL com pool de conexões e índices únicos.
+2. **Autenticação Segura com JWT:** Senhas armazenadas com hash `bcryptjs` (10 rounds de salt) e tokens JWT assinados com expiração de 1 hora.
+3. **Controle de Acesso e RBAC no Backend:** O servidor valida no endpoint se o usuário autenticado é o legítimo proprietário do anúncio ou da oferta antes de permitir modificações ou exclusões, bloqueando ataques de BOLA/IDOR.
+4. **Proteção contra Mass Assignment:** A API utiliza esquemas Zod no servidor (`server/schemas.js`) para sanitizar rigorosamente os dados de entrada, impedindo a injeção de privilégios ou saldos indevidos.
+5. **Rate Limiting:** Implementado limitador de requisições (`server/rateLimit.js`) para proteger rotas críticas contra abuso e ataques de força bruta.
+6. **Suíte de Testes de Segurança:** Adicionados testes dedicados em `server/tests/seguranca.test.mjs` que validam permissões, bloqueios e integridade de dados.
+
+---
+
+## 6. Base Preparatória para a Análise de Valor Agregado (EVA)
+
+A matriz de esforço planejado constante no **Plano do Projeto (Artefato 03, Seção 3.3.1)** estabelece os seguintes parâmetros para o projeto:
+- **Duração Total:** 14 semanas letivas (S1 a S14)
+- **Equipe:** 7 integrantes (3 Devs / PSW + 4 Gerência / GPTI)
+- **Carga Semanal Planejada:** 5 horas/semana por integrante (35 horas semanais no total da equipe)
+- **Orçamento Base de Esforço (BAC):** 490 horas = **R$ 24.500,00** (calculado à taxa-sombra institucional de R$ 50,00/hora)
+- **Reserva de Contingência:** R$ 2.400,00 (48h) + Reserva Gerencial de R$ 500,00 + Custo direto de R$ 40,00 = **Orçamento Total: R$ 27.440,00**
+
+### Mapeamento do Valor Planejado Acumulado (PV) por Marco:
+
+| Marco / Ponto de Controle | Semanas Cobertas | Horas Planejadas Semanais | Horas Acumuladas Planejadas | Valor Planejado Acumulado (PV) |
+|---|:---:|:---:|:---:|:---:|
+| **Marco 1 (Status Report 1)** | S1 a S10 (até 05/10/2026) | 35h/sem. | 350h | R$ 17.500,00 |
+| **Status Report 2** | S1 a S12 (até 24/10/2026) | 35h/sem. | 420h | R$ 21.000,00 |
+| **Marco 2 / Status Report 3** | S1 a S14 (até 02/11/2026) | 35h/sem. | 490h | R$ 24.500,00 |
+
+### 6.1 Registro de Horas Reais Apontadas — Matheus Dinis Francellino
+
+Conforme o relatório oficial de atividades submetido pelo desenvolvedor Matheus Dinis (`Relatorio_Atividades.docx`), registra-se o apontamento real de **63 horas** de esforço técnico distribuídas entre o ciclo de resolução das pendências do Marco 1 e a entrega do Marco 2:
+
+| Data | Funcionalidade Entregue | Descrição do Trabalho Realizado | Horas (AC) | Pacotes EAP Vinculados | Período de Status |
+|:---:|---|---|:---:|:---:|:---:|
+| 28/10/2026 | Formulários com validação (AV1) | Login e cadastro de anúncio refeitos com `react-hook-form` + `Zod`; mensagens de erro por campo; botões de editar/excluir para o dono (`OwnerActions`). | 5h | 4.1.1, 4.1.2, 4.3.1, 4.3.3 | Status Report 2 |
+| 30/10/2026 | Integração com TanStack Query (AV1) | Feed, detalhes, negociação, perfil e suporte migrados para hooks com cache; avaliações de perfil; formulários de oferta, chat e ticket. | 7h | 3.2, 4.4.1, 4.4.3, 4.6.1, 4.6.2 | Status Report 2 |
+| 02/11/2026 | Notificações e alertas de preço (AV1) | Página de notificações, alertas de preço por jogo, "meus tickets" no suporte, exclusão em cascata (anúncio → ofertas → mensagens) e toggle de CRT. | 6h | 3.2, 4.4.2, 5.4 | Status Report 2 |
+| 02/11/2026 | API REST própria (início da AV2) | Servidor Express próprio com login JWT, hash bcrypt, validação Zod, regras de pedidos e PIX simulado no servidor, testes de integração. | 10h | 3.1, 4.1.1, 4.1.2, 4.7.1, 5.1 | Status Report 2 |
+| 02/11/2026 | Documentação de Execução | Atualização completa do `README.md` com instruções de execução e setup do ambiente. | 1h | 5.6 | Status Report 2 |
+| **Subtotal** | **Período Status Report 2** | **Fechamento AV1 / Início AV2** | **29h** | — | **R$ 1.450,00** |
+| 03/11/2026 | Área do Administrador | Conta admin automática; rotas `/admin/*` para tickets, reembolsos e denúncias; moderação e testes de acesso restrito. | 8h | 4.1, 4.7, 5.1 | Status Report 3 |
+| 07/11/2026 | Segurança e Proteção | Rate limiting de login/cadastro/consulta; troca de senha com invalidação de sessão; headers de segurança; testes de segurança (`seguranca.test.mjs`). | 6h | 4.1.2, 5.1, 5.4 | Status Report 3 |
+| 07/11/2026 | Layout Desktop e Responsividade | Navegação superior no desktop (`DesktopNav.jsx`), barra inferior no mobile, cabeçalho novo e responsividade de telas grandes. | 4h | 3.2, 5.2 | Status Report 3 |
+| 07/11/2026 | Busca e Filtros Avançados | Busca tolerante a digitação, sugestões reativas, filtros combinados de plataforma, preço e condição física. | 3h | 4.4.1, 4.4.2 | Status Report 3 |
+| 07/11/2026 | Feedback Visual e Ajustes de UI | Notificações visuais (toasts), refinamento nas telas de suporte, perfil e cadastro de anúncio. | 2h | 3.2, 5.4 | Status Report 3 |
+| 11/11/2026 | Concorrência no PostgreSQL | Bloqueio de ações simultâneas em negociações, prevenção de avaliações e denúncias duplicadas; testes de carga. | 4h | 3.3, 5.1, 5.4 | Status Report 3 |
+| 11/11/2026 | Endereço de Entrega Integrado | Autocompletar e validação de cidade (IBGE), CEP (ViaCEP) e logradouro (OpenStreetMap) no checkout. | 3h | 4.1.1, 4.7.1 | Status Report 3 |
+| 11/11/2026 | Formatação de Moeda Brasileira | Campo de entrada monetária formatado em Real (R$) com suporte a centavos em anúncios, ofertas e filtros. | 2h | 4.3.1, 4.4.2, 4.6.1 | Status Report 3 |
+| 11/11/2026 | Gestão de Compras e Pós-Venda | Aba "Minhas compras" no perfil, instruções pós-pagamento, preservação do histórico de compras para anúncios finalizados. | 2h | 4.6.2, 4.7.2 | Status Report 3 |
+| **Subtotal** | **Período Status Report 3** | **Consolidação AV2 / Encerramento** | **34h** | — | **R$ 1.700,00** |
+| **TOTAL** | **Matheus Dinis Francellino** | **Total Real Acumulado (AC)** | **63h** | — | **R$ 3.150,00** |
+
+- **Custo Real de Matheus ($AC_{\text{Matheus}}$):** $63\text{ h} \times \text{R\$ } 50,00/\text{h} = \text{\textbf{R\$ 3.150,00}}$ (Consumiu 90,0% do seu limite planejado de 70h, com folga restante de 7 horas).
+
+---
+
+### 6.2 Registro de Horas Reais Apontadas — Bernardo Dias Borio (Bygarde)
+
+Conforme os registros técnicos do repositório e o apontamento de esforço compartilhado, Bernardo Dias Borio realizou trabalho em conjunto (*pair programming* e desenvolvimento compartilhado) com Matheus Dinis, materializado em dois commits principais de sua autoria:
+1. **Commit `9465dc2` (31/10/2026):** *"correção e api provisória"* (CheapShark, cotação USD/BRL, expansão de catálogo e `PriceBenchmark.jsx`);
+2. **Commit `6166ec8` (06/11/2026):** *"correção de erros + melhoria no admin"* (`server/catalog.js`, `server/tests/catalog.test.mjs`, `AdminGames.jsx` e gestão de catálogo no admin).
+
+O esforço distribuído de Bernardo totaliza **11,5 horas** (11h30m):
+
+| Data | Tipo de Atuação | Descrição da Atividade Realizada | Horas (AC) | Pacotes EAP Vinculados | Período de Status |
+|:---:|---|---|:---:|:---:|:---:|
+| 28/10/2026 | Trabalho em conjunto | Alinhamento da estrutura do catálogo e requisitos de validação com formulários Zod. | 1h00 | 4.2.1, 4.3.1 | Status Report 2 |
+| 29/10/2026 | Trabalho em conjunto | Pesquisa da API externa CheapShark e modelagem do cálculo de câmbio para benchmark. | 1h30 | 4.5.1 | Status Report 2 |
+| 30/10/2026 | Trabalho em conjunto | Integração do catálogo de 22 jogos e preparação do componente de benchmark de preços. | 3h00 | 4.2.2, 4.5.2 | Status Report 2 |
+| 31/10/2026 | Desenvolvimento / Commit `9465dc2` | Implementação do serviço `priceReference.js` (CheapShark + AwesomeAPI), cache local, carga de 22 jogos e `PriceBenchmark.jsx`. | 3h00 | 4.2.2, 4.5.1, 4.5.2 (ISS-01, ISS-05) | Status Report 2 |
+| **Subtotal** | **Período Status Report 2** | **Resolução AV1 / Integração Externa** | **8,5h** | — | **R$ 425,00** |
+| 06/11/2026 | Desenvolvimento / Commit `6166ec8` | Criação do backend do catálogo (`server/catalog.js`), suíte de testes (`catalog.test.mjs`), tela `AdminGames.jsx` e tratativas de erro. | 3h00 | 4.2.1, 4.1, 5.1 | Status Report 3 / 4 |
+| **Subtotal** | **Período Status Report 3 / 4** | **Consolidação Admin e Testes** | **3,0h** | — | **R$ 150,00** |
+| **TOTAL** | **Bernardo Dias Borio (Bygarde)** | **Total Real Acumulado (AC)** | **11,5h** | — | **R$ 575,00** |
+
+- **Custo Real de Bernardo ($AC_{\text{Bernardo}}$):** $11,5\text{ h} \times \text{R\$ } 50,00/\text{h} = \text{\textbf{R\$ 575,00}}$ (Consumiu 16,4% do limite nominal de 70h).
+
+---
+
+### 6.3 Estimativa Provisória de Horas — Luciano Cunha Damaso Mello (LumeMello)
+
+Enquanto se aguarda o envio do apontamento nominal discriminado pelo desenvolvedor Luciano Damaso, adota-se no presente relatório uma **estimativa provisória fundamentada nas entregas técnicas comprovadas** no histórico de commits do repositório, considerando também o ganho de produtividade com ferramentas de assistência de IA:
+1. **Commit `d43fc9c` (31/10/2026):** Implementação do fluxo completo de compras e checkout, carrinho (`CartContext.jsx`), geração de PIX simulado e campos de endereço de entrega (`ShippingAddressFields.jsx`);
+2. **Commit `6bd70e6` (10/11/2026):** Migração estrutural da camada de persistência para **PostgreSQL** (`server/store.js`, `migrate.js`, conexão por pool, isolamento de schemas e adaptação dos testes).
+
+| Data | Commit / Entrega | Descrição da Atividade Técnica | Horas Provisórias (AC) | Pacotes EAP | Período de Status |
+|:---:|---|---|:---:|:---:|:---:|
+| 31/10/2026 | Commit `d43fc9c` | Desenvolvimento do carrinho, modal de checkout, regras de PIX e formulário de endereço de entrega. | 8h00 | 4.7.1, 4.7.2 | Status Report 2 |
+| **Subtotal** | **Período Status Report 2** | **Checkout e Pagamento PIX** | **8,0h** | — | **R$ 400,00** |
+| 10/11/2026 | Commit `6bd70e6` | Implementação do store PostgreSQL, pooling de conexões, índices únicos e migração dos dados. | 8h00 | 3.1, 3.3, 5.1 | Status Report 3 / 4 |
+| **Subtotal** | **Período Status Report 3 / 4** | **Persistência PostgreSQL** | **8,0h** | — | **R$ 400,00** |
+| **TOTAL** | **Luciano Damaso (LumeMello)** | **Total Provisório Acumulado (AC)** | **16,0h** | — | **R$ 800,00** |
+
+- **Custo Real Provisório de Luciano ($AC_{\text{Luciano}}$):** $16,0\text{ h} \times \text{R\$ } 50,00/\text{h} = \text{\textbf{R\$ 800,00}}$ (Consumo estimado de 22,9% do limite nominal de 70h).
+
+---
+
+### 6.4 Reconstituição do Esforço Real da Equipe de GPTI (Gerência de Projetos)
+
+A dinâmica real de trabalho da equipe de Gerência de Projetos caracterizou-se pela **comunicação ágil contínua via WhatsApp**, pelo uso intensivo de **ferramentas de inteligência artificial generativa** para redação e estruturação ágil de documentação, pelo uso do **Pipefy como Kanban visual de escopo/backlog** e pela concentração do esforço em **maratonas síncronas de trabalho**:
+
+1. **Maratona do Business Case no Overleaf (04/10/2026):** Trabalho conjunto de estruturação e formatação do caso de negócio em LaTeX/Overleaf (projeto *Business Case - VF*, concluído na noite de 04/10) $\rightarrow$ 5h por membro;
+2. **Setup do Pipefy Kanban e Acompanhamento Ágil (Marco 1):** Superação da curva de aprendizado da ferramenta, modelagem dos cards de backlog (RNF03, RNF04, EAP 4.2, EAP 4.6, EAP 5.1, EAP 5.3, EAP 6.1 e EAP 6.6) e troca diária de mensagens de alinhamento com a PSW via WhatsApp $\rightarrow$ 8h por membro;
+3. **Maratona e Commit dos Artefatos de Gerência (13/10/2026):** Consolidação dos documentos iniciais de gerenciamento (`d9b9bb6` e `ef7bd58`) $\rightarrow$ 8h por membro;
+4. **Maratona Pós-Devolutiva AV1 (27/10/2026):** Reformulação profunda e estruturação dos 6 artefatos oficiais após a devolutiva do professor (commit `bfe79df`) $\rightarrow$ 8h por membro;
+5. **Acompanhamento da Transição da API (S11–S12):** Alinhamentos com a PSW para resolução das pendências ISS-01 a ISS-06 (CheapShark, catálogo e remoção do mock) $\rightarrow$ 3h por membro;
+6. **Reunião de Alinhamento e Fechamento (16/11/2026):** Reunião síncrona da equipe (~3h) para apuração de horas, acompanhamento da entrega técnica e consolidação dos relatórios de status e EVA (~4h) $\rightarrow$ 7h por membro.
+
+#### Tabela de Horas Reais Apontadas por Integrante de GPTI:
+
+| Integrante de GPTI | Papel Principal | Horas Marco 1 (até 13/10) | Horas SR2 (14/10 a 02/11) | Horas SR3/4 (03/11 a 16/11) | Horas Totais (AC) | Custo Real Total (AC) |
+|---|---|:---:|:---:|:---:|:---:|:---:|
+| **Gustavo Andrade de Souza** | Gerente de Projeto (GP) | 21h00 | 11h00 | 7h00 | **39h00** | R$ 1.950,00 |
+| **Letícia Mendonça dos Santos** | Gerência de Escopo / BC | 21h00 | 11h00 | 7h00 | **39h00** | R$ 1.950,00 |
+| **Maria Clara Mousinho de Salles** | Gerência de Qualidade / Aceite | 21h00 | 11h00 | 7h00 | **39h00** | R$ 1.950,00 |
+| **Rafael Barrionuevo de Souza** | Gerência de Riscos / Testes | 21h00 | 11h00 | 7h00 | **39h00** | R$ 1.950,00 |
+| **Subtotais da Equipe GPTI** | **4 integrantes** | **84h00** | **44h00** | **28h00** | **156h00** | **R$ 7.800,00** |
+
+- **Economia de Esforço da GPTI:** O esforço real realizado foi de **156 horas** contra **280 horas** planejadas na baseline, representando uma economia de **44,3%** decorrente da alta produtividade do ferramental tecnológico.
+
+---
+
+### 6.5 Consolidação Global da Análise de Valor Agregado (EVA)
+
+Integrando os apontamentos reais dos desenvolvedores Matheus Dinis e Bernardo Borio, a estimativa provisória de Luciano Damaso e a reconstituição da equipe de GPTI, estabelece-se o quadro consolidado do projeto SaveState Market:
+
+| Integrante | Papel / Subequipe | Horas SR2 (até 02/11) | Horas SR3/4 (03/11 a 16/11) | Horas Reais Totais (AC) | Custo Real Total (AC) | Situação do Registro |
+|---|---|:---:|:---:|:---:|:---:|:---:|
+| **Matheus Dinis Francellino** | Dev / PSW | 29,0h | 34,0h | **63,0h** | R$ 3.150,00 | Oficial (`Relatorio_Atividades.docx`) |
+| **Bernardo Dias Borio (Bygarde)** | Dev / PSW | 8,5h | 3,0h | **11,5h** | R$ 575,00 | Oficial (Commits e Pair Programming) |
+| **Luciano Cunha Damaso Mello** | Dev / PSW | 8,0h | 8,0h | **16,0h** | R$ 800,00 | Provisório (Estimativa por Commits) |
+| **Subtotal Desenvolvimento (PSW)** | **3 desenvolvedores** | **45,5h** | **45,0h** | **90,5h** | **R$ 4.525,00** | — |
+| **Gustavo Andrade de Souza** | GP / GPTI | 11,0h* | 7,0h | **39,0h** | R$ 1.950,00 | Oficial (Reconstituição GPTI) |
+| **Letícia Mendonça dos Santos** | Gerência / GPTI | 11,0h* | 7,0h | **39,0h** | R$ 1.950,00 | Oficial (Reconstituição GPTI) |
+| **Maria Clara Mousinho de Salles** | Gerência / GPTI | 11,0h* | 7,0h | **39,0h** | R$ 1.950,00 | Oficial (Reconstituição GPTI) |
+| **Rafael Barrionuevo de Souza** | Gerência / GPTI | 11,0h* | 7,0h | **39,0h** | R$ 1.950,00 | Oficial (Reconstituição GPTI) |
+| **Subtotal Gerência (GPTI)** | **4 integrantes** | **44,0h** | **28,0h** | **156,0h** | **R$ 7.800,00** | *(Inclui 84h em M1)* |
+| **TOTAL GERAL DO PROJETO** | **7 integrantes** | **89,5h** | **73,0h** | **246,5h** | **R$ 12.325,00** | **AC Global Acumulado** |
+
+*\*Nota: Na GPTI, 84h foram consumidas no ciclo inicial do Marco 1 (M1), 44h no ciclo de transição (SR2) e 28h no fechamento (SR3/4).*
+
+#### Indicadores Finais de Desempenho (EVA):
+
+1. **Orçamento no Término (BAC):** 490 horas = **R$ 24.500,00** (Taxa: R$ 50,00/h).
+2. **Valor Planejado Acumulado ($PV$):** **R$ 24.500,00** (490h planejadas).
+3. **Valor Agregado Acumulado ($EV$):** **R$ 24.500,00** (100% do escopo físico do MVP concluído, testado e validado).
+4. **Custo Real Acumulado ($AC$):** **R$ 12.325,00** (246,5 horas realizadas pela equipe).
+5. **Variação de Custo ($CV$):**
+   $$CV = EV - AC = \text{R\$ } 24.500,00 - \text{R\$ } 12.325,00 = +\text{\textbf{R\$ 12.175,00 (Economia de 49,7\%)}}$$
+6. **Variação de Prazo ($SV$):**
+   $$SV = EV - PV = \text{R\$ } 24.500,00 - \text{R\$ } 24.500,00 = \text{\textbf{R\$ 0,00}}$$
+7. **Índice de Desempenho de Custos ($CPI$):**
+   $$CPI = \frac{EV}{AC} = \frac{\text{R\$ } 24.500,00}{\text{R\$ } 12.325,00} \approx \mathbf{1,99}$$
+   *Interpretação:* Para cada R$ 1,00 de custo incorrido em horas, a equipe gerou R$ 1,99 em entregas homologadas. O projeto operou em regime de altíssima eficiência de custos viabilizada pelo ferramental de IA e agilidade na comunicação.
+8. **Índice de Desempenho de Prazos ($SPI$):**
+   $$SPI = \frac{EV}{PV} = \frac{\text{R\$ } 24.500,00}{\text{R\$ } 24.500,00} = \mathbf{1,00}$$
+   *Interpretação:* Cronograma cumprido rigorosamente em 100% das entregas previstas para o Marco 2.
+9. **Estimativa no Término ($EAC$):**
+   $$EAC = \frac{BAC}{CPI} = \frac{\text{R\$ } 24.500,00}{1,9878} = \text{\textbf{R\$ 12.325,00}}$$
+10. **Variação no Término ($VAC$):**
+    $$VAC = BAC - EAC = \text{R\$ } 24.500,00 - \text{R\$ } 12.325,00 = +\text{\textbf{R\$ 12.175,00}}$$
+
+---
+
+### Encaminhamento e Próximos Passos
+
+1. **Ajuste Fino de Luciano Damaso:** Atualizar a Seção 6.3 assim que o desenvolvedor encaminhar seus apontamentos nominais definitivos (caso divirja dos valores provisórios de 16h).
+2. **Geração do Status Report 2 (S11–S12):** Emissão da minuta cobrindo o período até 02/11/2026.
+3. **Geração do Status Report 3 e 4 (S13–S14 / Encerramento):** Emissão da minuta final consolidando o encerramento do projeto, lições aprendidas e aceite formal.
+
