@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Header from "../components/Header";
@@ -28,6 +28,14 @@ const STATUS_STYLE = {
 };
 
 const DEFAULTS = { category: "MEDIA_DEFECT", priority: "HIGH", subject: "", description: "", contact_email: "" };
+// Vindo de "Esqueci a senha" (/support?recuperar-senha): o visitante só completa o e-mail.
+// Não há categoria própria para acesso à conta; a mais próxima é a de problema técnico.
+const PASSWORD_RECOVERY_DEFAULTS = {
+  ...DEFAULTS,
+  category: "SYSTEM_BUG",
+  subject: "Recuperação de senha",
+  description: "Esqueci a senha da minha conta. E-mail da conta: ",
+};
 const categoryLabel = (value) => TICKET_CATEGORIES.find((c) => c.value === value)?.label || value;
 const priorityLabel = (value) => PRIORITIES.find((p) => p.id === value)?.label || value;
 const formatDateTime = (value) =>
@@ -127,7 +135,9 @@ function TicketLookup() {
 export default function SupportTicket() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const isGuest = !user;
+  const recoveringPassword = isGuest && searchParams.has("recuperar-senha");
 
   const [editingId, setEditingId] = useState(null);
   const [notice, setNotice] = useState("");
@@ -148,7 +158,10 @@ export default function SupportTicket() {
     watch,
     formState: { errors },
     // Visitante precisa informar contact_email; logado, o contato é a própria conta.
-  } = useForm({ resolver: zodResolver(isGuest ? guestTicketSchema : ticketSchema), defaultValues: DEFAULTS });
+  } = useForm({
+    resolver: zodResolver(isGuest ? guestTicketSchema : ticketSchema),
+    defaultValues: recoveringPassword ? PASSWORD_RECOVERY_DEFAULTS : DEFAULTS,
+  });
 
   const priority = watch("priority");
   const subjectLen = watch("subject").trim().length;
@@ -248,6 +261,17 @@ export default function SupportTicket() {
             {user ? "CONTA CONECTADA" : "SEM LOGIN"}
           </span>
         </section>
+
+        {recoveringPassword && (
+          <section aria-label="Recuperação de senha" className="bg-noir-900 border-2 border-neon-amber p-3 chamfer-box text-xs space-y-1">
+            <p className="text-neon-amber font-bold">RECUPERAÇÃO DE SENHA</p>
+            <p className="text-slate-200 leading-relaxed">
+              Complete a descrição com o e-mail da sua conta e envie o ticket. O administrador responde com uma
+              senha temporária. Guarde o número do ticket e o código de acesso para ver a resposta em "Consultar
+              ticket", nesta página. Depois de entrar, troque a senha no seu perfil.
+            </p>
+          </section>
+        )}
 
         {notice && (
           <div role="status" className="bg-noir-900 border-2 border-neon-mint p-3 chamfer-box text-xs text-neon-mint font-bold">

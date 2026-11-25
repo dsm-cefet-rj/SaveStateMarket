@@ -337,7 +337,10 @@ router.post("/messages", exigeJwt, async (req, res) => {
   const body = parse(S.messageSchema, req.body);
   const offer = await exigeItem("offers", body.offer_id, "Negociação");
   exigeDono(isParty(offer, req.user), "Você não participa desta negociação.");
-  if (isClosed(offer)) fail(409, "Negociação encerrada: o chat está em modo somente leitura.");
+  // #53: depois do aceite o chat continua aberto para as partes combinarem envio e pagamento
+  // (inclusive com o anúncio já removido, product_removed: true). Só a negociação recusada
+  // (encerrada sem acordo) fica somente leitura.
+  if (offer.status === "REJECTED") fail(409, "Negociação recusada: o chat está em modo somente leitura.");
   const created = await store.insert("messages", {
     id: store.newId("MSG-"),
     offer_id: offer.id,

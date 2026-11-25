@@ -8,6 +8,7 @@ export const adminKeys = {
   tickets: ["admin", "tickets"],
   refunds: ["admin", "refunds"],
   reports: ["admin", "reports"],
+  users: (email) => ["admin", "users", String(email || "").trim().toLowerCase()],
 };
 
 const useAdminMutation = (mutationFn, keys) => {
@@ -49,3 +50,15 @@ export const useAdminDeleteProduct = () =>
     ["messages"],
     ["alerts"],
   ]);
+
+// ---- Recuperação de senha ----
+// A busca só roda depois que o admin envia um e-mail (enabled).
+export const useAdminSearchUsers = (email) =>
+  useQuery({
+    queryKey: adminKeys.users(email),
+    queryFn: () => adminApi.searchUsers(email),
+    enabled: Boolean(email),
+  });
+
+// A senha temporária vem só na resposta da mutation; nada é guardado em cache.
+export const useAdminResetPassword = () => useMutation({ mutationFn: adminApi.resetPassword });

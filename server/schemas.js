@@ -207,6 +207,17 @@ export const adminTicketUpdateSchema = z.object({
     .optional(),
 });
 
+// Busca de conta pelo admin (GET /admin/usuarios?email=...). E-mail obrigatório: a rota
+// nunca lista todos os usuários. Sem checar o formato, porque o admin semeado usa "admin".
+export const adminUserSearchSchema = z.object({
+  email: z
+    .string({ error: "Informe o e-mail da conta." })
+    .trim()
+    .toLowerCase()
+    .min(1, "Informe o e-mail da conta.")
+    .max(254, "E-mail longo demais."),
+});
+
 export const adminReportUpdateSchema = z.object({
   status: z.literal("DISMISSED", { error: "Só é possível arquivar a denúncia (DISMISSED)." }),
 });

@@ -300,3 +300,87 @@ test("#32: senha do cadastro precisa ter de 8 a 72 bytes", async () => {
   assert.equal((await cadastro("Certa32", "x".repeat(72))).status, 201);
   assert.equal((await cadastro("Minima32", "12345678")).status, 201);
 });
+
+// ---------------------------------------------------------------- Recuperação de senha pelo admin
+test("senha temporária: rotas de admin exigem token (401) e papel de admin (403)", async () => {
+  const user = await signup("Rec");
+  assert.equal((await call("GET", `/admin/usuarios?email=${user.email}`)).status, 401);
+  assert.equal((await call("POST", `/admin/usuarios/${user.id}/senha-temporaria`)).status, 401);
+  const busca = await call("GET", `/admin/usuarios?email=${user.email}`, { token: user.token });
+  assert.equal(busca.status, 403);
+  assert.equal(busca.body.message, "Acesso restrito ao administrador.");
+  assert.equal((await call("POST", `/admin/usuarios/${user.id}/senha-temporaria`, { token: user.token })).status, 403);
+});
+
+test("senha temporária: busca exige e-mail (400) e acha a conta sem vazar hash nem endereço", async () => {
+  const user = await signup("Rec");
+  const semEmail = await call("GET", "/admin/usuarios", { token: adminToken });
+  assert.equal(semEmail.status, 400);
+  assert.equal(semEmail.body.field, "email");
+  assert.equal((await call("GET", "/admin/usuarios?email=%20%20", { token: adminToken })).status, 400);
+
+  const achou = await call("GET", `/admin/usuarios?email=${encodeURIComponent(` ${user.email.toUpperCase()} `)}`, { token: adminToken });
+  assert.equal(achou.status, 200);
+  assert.equal(achou.body.length, 1);
+  assert.deepEqual(Object.keys(achou.body[0]).sort(), ["account_status", "created_at", "email", "handle", "id", "name", "role"]);
+  assert.equal(achou.body[0].id, user.id);
+  assert.equal(achou.body[0].email, user.email);
+  assert.equal(achou.body[0].role, "user");
+  const texto = JSON.stringify(achou.body);
+  assert.ok(!texto.includes("password_hash") && !texto.includes("shipping_address") && !texto.includes("Maracanã"));
+
+  // Busca exata: prefixo não casa.
+  const parcial = await call("GET", `/admin/usuarios?email=${user.email.slice(0, 4)}`, { token: adminToken });
+  assert.deepEqual(parcial.body, []);
+});
+
+test("senha temporária: alvo inexistente → 404; alvo admin → 403", async () => {
+  const inexistente = await call("POST", "/admin/usuarios/nao-existe/senha-temporaria", { token: adminToken });
+  assert.equal(inexistente.status, 404);
+  assert.equal(inexistente.body.message, "Usuário não encontrado.");
+  const admin = await call("POST", "/admin/usuarios/u-adm/senha-temporaria", { token: adminToken });
+  assert.equal(admin.status, 403);
+});
+
+test("senha temporária: revoga tokens, troca a senha e obriga a trocar de novo", async () => {
+  const user = await signup("Rec");
+  // Prende o e-mail no limite de login (5 falhas) para conferir que o reset libera.
+  for (let i = 0; i < 5; i += 1) {
+    await call("POST", "/login", { body: { email: user.email, password: `chute-${i}` } });
+  }
+  assert.equal((await call("POST", "/login", { body: { email: user.email, password: "senha-forte-1" } })).status, 429);
+
+  const reset = await call("POST", `/admin/usuarios/${user.id}/senha-temporaria`, { token: adminToken });
+  assert.equal(reset.status, 200);
+  assert.match(reset.body.message, /Senha temporária gerada/);
+  const temporaria = reset.body.temporary_password;
+  assert.match(temporaria, /^[ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789]{12}$/);
+  const salvo = await store.get("profiles", user.id);
+  assert.notEqual(salvo.password_hash, temporaria);
+  assert.ok(await bcrypt.compare(temporaria, salvo.password_hash));
+
+  // Token antigo cai; senha antiga não entra; a temporária entra.
+  assert.equal((await call("GET", "/usuarios/me", { token: user.token })).status, 401);
+  assert.equal((await call("POST", "/login", { body: { email: user.email, password: "senha-forte-1" } })).status, 401);
+  const login = await call("POST", "/login", { body: { email: user.email, password: temporaria } });
+  assert.equal(login.status, 200);
+  assert.equal(login.body.must_change_password, true);
+
+  const me = await call("GET", "/usuarios/me", { token: login.body.token });
+  assert.equal(me.status, 200);
+  assert.equal(me.body.must_change_password, true);
+  const publico = await call("GET", `/profiles/${user.id}`);
+  assert.equal(publico.body.must_change_password, undefined);
+  assert.equal(publico.body.password_changed_at, undefined);
+
+  const troca = await call("PATCH", "/usuarios/me/senha", {
+    token: login.body.token,
+    body: { current_password: temporaria, new_password: "senha-definitiva-9" },
+  });
+  assert.equal(troca.status, 200);
+  const depois = await call("GET", "/usuarios/me", { token: troca.body.token });
+  assert.equal(depois.body.must_change_password, false);
+  const novoLogin = await call("POST", "/login", { body: { email: user.email, password: "senha-definitiva-9" } });
+  assert.equal(novoLogin.status, 200);
+  assert.equal(novoLogin.body.must_change_password, false);
+});

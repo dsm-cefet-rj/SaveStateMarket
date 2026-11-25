@@ -2,6 +2,7 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import FieldError from "./FieldError";
+import { useAuth } from "../context/AuthContext";
 import { useChangePassword } from "../hooks/useAuthActions";
 import { changePasswordSchema } from "../schemas";
 import { notify } from "../utils/toast";
@@ -16,6 +17,7 @@ const labelClass = "block text-xs text-slate-300 mb-1";
 // A confirmação fica só no formulário; a API recebe { current_password, new_password }.
 export default function ChangePasswordForm({ idPrefix = "pwd" }) {
   const changePassword = useChangePassword();
+  const { user } = useAuth();
   const { register, handleSubmit, setError, reset, formState: { errors } } = useForm({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: DEFAULTS,
@@ -40,6 +42,11 @@ export default function ChangePasswordForm({ idPrefix = "pwd" }) {
       <div>
         <h2 id={`${idPrefix}-title`} className="text-sm font-bold text-neon-cyan">SEGURANÇA · ALTERAR SENHA</h2>
         <p className="mt-1 text-xs text-slate-400">A nova senha precisa ter de 8 a 72 caracteres e ser diferente da atual.</p>
+        {user?.must_change_password && (
+          <p className="mt-2 text-xs font-bold text-neon-amber">
+            Use a senha temporária recebida no ticket como senha atual.
+          </p>
+        )}
       </div>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
         <div>

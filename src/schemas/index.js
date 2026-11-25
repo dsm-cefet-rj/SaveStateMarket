@@ -202,3 +202,9 @@ export const ticketLookupSchema = z.object({
   id: z.string().trim().min(1, "Informe o número do ticket."),
   codigo: z.string().trim().min(1, "Informe o código de acesso."),
 });
+
+// ---- Recuperação de senha pelo administrador (GET /admin/usuarios?email=) ----
+// Não valida formato: a conta inicial do admin usa o login "admin".
+export const adminUserSearchSchema = z.object({
+  email: z.string().trim().min(1, "Informe o e-mail da conta.").max(120, "Máximo de 120 caracteres."),
+});

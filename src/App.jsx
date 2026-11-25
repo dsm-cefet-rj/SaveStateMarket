@@ -25,6 +25,7 @@ import AdminTickets from "./pages/AdminTickets";
 import AdminRefunds from "./pages/AdminRefunds";
 import AdminReports from "./pages/AdminReports";
 import AdminGames from "./pages/AdminGames";
+import AdminPasswordReset from "./pages/AdminPasswordReset";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -74,6 +75,7 @@ export default function App() {
                   <Route path="/admin/reembolsos" element={adminOnly(<AdminRefunds />)} />
                   <Route path="/admin/denuncias" element={adminOnly(<AdminReports />)} />
                   <Route path="/admin/games" element={adminOnly(<AdminGames />)} />
+                  <Route path="/admin/senhas" element={adminOnly(<AdminPasswordReset />)} />
                 </Routes>
                 <Navbar />
                 {/* Único container de toasts do app (helper em utils/toast.js). Tema neon em index.css. */}

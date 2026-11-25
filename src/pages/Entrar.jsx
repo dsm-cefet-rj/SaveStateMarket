@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import AuthShell from "../components/AuthShell";
@@ -90,6 +90,14 @@ export default function Entrar() {
             className="w-full py-3 font-bold uppercase chamfer-box tracking-widest bg-neon-pink text-white glow-pink disabled:opacity-50">
             {loginMutation.isPending ? "ENTRANDO..." : "ENTRAR >>"}
           </button>
+
+          <div className="border-t border-noir-800 pt-3 space-y-1">
+            <Link to="/support?recuperar-senha" className="text-neon-cyan underline font-bold">Esqueci a senha</Link>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Abra um ticket no suporte, sem entrar, informando o e-mail da conta. O administrador responde com
+              uma senha temporária, que você consulta em "Consultar ticket" com o código recebido.
+            </p>
+          </div>
         </form>
       ) : (
         <form onSubmit={addressForm.handleSubmit(onSaveAddress)} noValidate

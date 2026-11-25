@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useSearchParams, Link, Navigate } from "react-router-dom";
+import { useSearchParams, useLocation, Link, Navigate } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -54,6 +54,7 @@ function resizeAvatar(file) {
 
 export default function OperativeProfile() {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const { user, login, logout, updateAvatar } = useAuth();
   const [feedback, setFeedback] = useState("");
   const [reviewError, setReviewError] = useState(null);
@@ -66,6 +67,8 @@ export default function OperativeProfile() {
   const targetHandle = searchParams.get("handle");
   // ?pedido=<id>: vindo do checkout, rola até a compra e a destaca em MINHAS COMPRAS.
   const highlightedOrderId = searchParams.get("pedido");
+  // ?trocar-senha: vindo do aviso de senha temporária, rola até o formulário de troca.
+  const goToPassword = searchParams.has("trocar-senha");
   const clean = normalize(targetHandle || user?.handle);
   const isOwnProfile =
     !targetHandle || (user && normalize(user.handle) === normalize(targetHandle));
@@ -141,6 +144,13 @@ export default function OperativeProfile() {
     if (!highlightedOrderId || loadingOrders || loadingProfiles) return;
     document.getElementById(`pedido-${highlightedOrderId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [highlightedOrderId, loadingOrders, loadingProfiles, orders.length]);
+
+  useEffect(() => {
+    if (!goToPassword || loadingProfiles) return;
+    const section = document.getElementById("profile-pwd-title")?.closest("section");
+    section?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("profile-pwd-current")?.focus({ preventScroll: true });
+  }, [goToPassword, loadingProfiles, location.key]);
 
   if (!targetHandle && !user) return <Navigate to="/login" replace />;
 

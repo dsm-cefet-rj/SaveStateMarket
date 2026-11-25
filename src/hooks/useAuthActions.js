@@ -2,7 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { authApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 
-// POST /login → guarda o token pelo AuthContext e devolve o perfil de /usuarios/me.
+// POST /login → { token, must_change_password }. Guarda o token pelo AuthContext e devolve o
+// perfil de /usuarios/me (que também traz must_change_password).
 // Erros da API (401 credenciais, 429 excesso de tentativas) chegam como ApiError.
 export const useLogin = () => {
   const { signIn } = useAuth();
@@ -33,10 +34,15 @@ export const useUpdateMe = () => {
 // PATCH /usuarios/me/senha. A senha atual errada volta como 400 com field "current_password";
 // excesso de tentativas, 429. A troca revoga os tokens antigos e a API devolve um token novo,
 // que fica gravado para a sessão atual continuar.
+// O servidor também limpa must_change_password; recarregar /usuarios/me tira o aviso da tela.
 export const useChangePassword = () => {
   const { replaceToken } = useAuth();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: authApi.changePassword,
-    onSuccess: (result) => replaceToken(result?.token),
+    onSuccess: (result) => {
+      replaceToken(result?.token);
+      queryClient.invalidateQueries({ queryKey: ["me"] });
+    },
   });
 };

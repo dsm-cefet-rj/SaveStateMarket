@@ -17,7 +17,7 @@ import { chatSchema, priceSchema } from "../schemas";
 import { notify } from "../utils/toast";
 
 const CLOSED_STATUSES = ["ACCEPTED", "REJECTED"];
-const CLOSED_MESSAGE = "Esta negociação já foi encerrada. O chat agora é somente leitura.";
+const CLOSED_MESSAGE = "Esta negociação já foi encerrada.";
 // Recusas do servidor (estado mudou, sem permissão, oferta sumiu): a tela volta a refletir o servidor.
 const REFUSAL_STATUSES = [400, 403, 404, 409];
 
@@ -63,7 +63,11 @@ export default function NegotiationDesk() {
 
   if (!user) return <Navigate to="/login" replace />;
 
-  const isClosed = selectedOffer?.status === "ACCEPTED" || selectedOffer?.status === "REJECTED";
+  // Encerrada = não aceita mais aceite/contraproposta/recusa. O chat só trava na recusa:
+  // depois do aceite as partes ainda combinam envio e pagamento por ele (a API aceita mensagens em ACCEPTED).
+  const isClosed = CLOSED_STATUSES.includes(selectedOffer?.status);
+  const isAccepted = selectedOffer?.status === "ACCEPTED";
+  const isChatLocked = selectedOffer?.status === "REJECTED";
   const isMyLastAction = selectedOffer?.last_action_by === user.id;
   const isBlockedBuyer = user.account_status === "refund_pending" && selectedOffer?.buyer_id === user.id;
   const canAccept = isProfileSynced && !isClosed && !isMyLastAction && !isBlockedBuyer; // impede o auto-aceite e compras bloqueadas
@@ -88,7 +92,7 @@ export default function NegotiationDesk() {
   };
 
   const onSendMessage = async ({ text }) => {
-    if (!isProfileSynced || !selectedOffer || isClosed) return;
+    if (!isProfileSynced || !selectedOffer || isChatLocked) return;
     setActionError("");
     try {
       // Id, remetente e horário são definidos pelo servidor a partir do token.
@@ -97,6 +101,8 @@ export default function NegotiationDesk() {
     } catch (err) {
       setActionError(err.message || "Não foi possível enviar a mensagem.");
       notify.error(err.message || "Não foi possível enviar a mensagem.");
+      // Ex.: 409 porque a outra parte recusou a proposta neste meio-tempo: recarrega o estado real.
+      if (REFUSAL_STATUSES.includes(err.status)) refetchOffers();
     }
   };
 
@@ -176,7 +182,7 @@ export default function NegotiationDesk() {
         counterForm.setError("price", { message });
       } else if (REFUSAL_STATUSES.includes(err.status)) {
         // O servidor recusou: fecha o modal e recarrega para a tela mostrar o estado real
-        // (negociação encerrada → somente leitura).
+        // (negociação encerrada → sem ações).
         if (isCounter) closeCounterModal();
         setActionError(message);
         refetchOffers();
@@ -319,10 +325,15 @@ export default function NegotiationDesk() {
                     </div>
                   )}
 
-                  {isClosed && (
-                    <div className={`mb-2 bg-noir-950 border px-3 py-1 text-[11px] font-bold ${selectedOffer.status === "ACCEPTED" ? "border-neon-mint text-neon-mint" : "border-neon-pink text-neon-pink"}`}>
-                      🔒 NEGOCIAÇÃO ENCERRADA [{selectedOffer.status === "ACCEPTED" ? "OFERTA ACEITA" : "OFERTA RECUSADA"}]. O CHAT ESTÁ EM MODO SOMENTE LEITURA.
-                      {selectedOffer.status === "ACCEPTED" && " O HISTÓRICO FICA GUARDADO E NÃO PODE SER EXCLUÍDO."}
+                  {isAccepted && (
+                    <div className="mb-2 bg-noir-950 border border-neon-mint px-3 py-1 text-xs font-bold text-neon-mint">
+                      ✓ Proposta aceita. Use o chat para combinar envio e pagamento. O histórico fica guardado e não pode ser excluído.
+                    </div>
+                  )}
+
+                  {isChatLocked && (
+                    <div className="mb-2 bg-noir-950 border border-neon-pink px-3 py-1 text-xs font-bold text-neon-pink">
+                      🔒 Proposta recusada. Negociação encerrada: o chat fica só para leitura.
                     </div>
                   )}
 
@@ -356,12 +367,18 @@ export default function NegotiationDesk() {
                     <input
                       type="text"
                       aria-label="Mensagem"
-                      disabled={isClosed}
-                      placeholder={isClosed ? "Negociação encerrada..." : "Digite sua mensagem de negociação..."}
+                      disabled={isChatLocked}
+                      placeholder={
+                        isChatLocked
+                          ? "Negociação encerrada..."
+                          : isAccepted
+                            ? "Combine envio e pagamento..."
+                            : "Digite sua mensagem de negociação..."
+                      }
                       {...chatForm.register("text")}
                       className="flex-1 bg-noir-950 border-2 border-slate-600 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-neon-cyan disabled:opacity-50 disabled:cursor-not-allowed"
                     />
-                    <button type="submit" disabled={sendMessage.isPending || isClosed}
+                    <button type="submit" disabled={sendMessage.isPending || isChatLocked}
                       className="bg-neon-cyan hover:bg-neon-cyan/90 text-noir-950 font-extrabold text-xs px-4 py-2 chamfer-box transition-all disabled:opacity-40 disabled:cursor-not-allowed">
                       {sendMessage.isPending ? "ENVIANDO..." : "ENVIAR >>"}
                     </button>

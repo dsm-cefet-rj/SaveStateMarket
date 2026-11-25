@@ -183,4 +183,8 @@ export const adminApi = {
   listReports: () => request("/admin/reports"),
   updateReport: (id, data) => request(`/admin/reports/${id}`, json("PATCH", data)),
   deleteProduct: (id) => request(`/admin/products/${id}`, { method: "DELETE" }),
+  // Recuperação de senha: busca exata por e-mail (sem diferenciar maiúsculas) → [] ou [conta].
+  searchUsers: (email) => request(`/admin/usuarios?email=${q(email)}`),
+  // Sem corpo. 200 { message, temporary_password } (a senha só vem nesta resposta); 403 se o alvo for admin.
+  resetPassword: (id) => request(`/admin/usuarios/${q(id)}/senha-temporaria`, { method: "POST" }),
 };

@@ -56,6 +56,19 @@ export function resetLoginLimiter() {
   loginPorIp.resetAll();
 }
 
+// Recuperação de senha pelo admin: zera as falhas de login daquele e-mail em qualquer IP,
+// para o usuário não continuar preso no 429 ao entrar com a senha temporária. O limite só
+// por IP (anti password spraying) não é mexido.
+// Também zera o limite de troca de senha da conta, para ela conseguir trocar a temporária.
+export function liberarLimitesDaConta(user) {
+  const alvo = `|${String(user?.email || "").toLowerCase()}`;
+  loginPorEmail.resetWhere((chave) => chave.endsWith(alvo));
+  if (user?.id != null) trocaSenha.reset(String(user.id));
+}
+
+// Custo do bcrypt usado no cadastro, na troca de senha e na senha temporária do admin.
+export const BCRYPT_CUSTO = 10;
+
 // ---- Tokens
 // O iat vai com milissegundos (NumericDate fracionário é válido na RFC 7519) para comparar
 // com password_changed_at sem a folga de 1 s: o token emitido logo após a troca vale, o
@@ -144,7 +157,7 @@ router.post("/usuarios", async (req, res) => {
     fail(409, "Este handle já está em uso.", "handle");
   }
 
-  const password_hash = await bcrypt.hash(body.password, 10);
+  const password_hash = await bcrypt.hash(body.password, BCRYPT_CUSTO);
   // role nunca vem do cliente: perfis cadastrados aqui são sempre comuns.
   let created;
   try {
@@ -196,7 +209,8 @@ router.post("/login", async (req, res) => {
   // O sucesso não conta como falha do IP: desfaz a tentativa registrada acima.
   loginPorIp.desfazer(ip);
 
-  res.json({ token: emitirToken(user) });
+  // must_change_password: true quando o usuário entrou com a senha temporária gerada pelo admin.
+  res.json({ token: emitirToken(user), must_change_password: user.must_change_password === true });
 });
 
 router.get("/usuarios/me", exigeJwt, (req, res) => {
@@ -225,9 +239,10 @@ router.patch("/usuarios/me/senha", exigeJwt, async (req, res) => {
   trocaSenha.hit(chave);
   const ok = await bcrypt.compare(current_password, String(req.user.password_hash || ""));
   if (!ok) fail(400, "Senha atual incorreta.", "current_password");
-  const password_hash = await bcrypt.hash(new_password, 10);
+  const password_hash = await bcrypt.hash(new_password, BCRYPT_CUSTO);
+  // Trocar a senha também encerra a obrigação criada pela senha temporária do admin.
   const user = exigeGravado(
-    await store.update("profiles", req.user.id, { password_hash, password_changed_at: now() }),
+    await store.update("profiles", req.user.id, { password_hash, password_changed_at: now(), must_change_password: false }),
     "Operador",
   );
   trocaSenha.reset(chave);

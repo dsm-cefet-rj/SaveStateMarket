@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Header from "../components/Header";
@@ -124,6 +125,11 @@ export default function AdminTickets() {
       <Header title="NULL" titleHighlight="TICKETS" subtitle="CONSOLE DO ADMINISTRADOR // SUPORTE" backLink="/admin" badgeText="ROOT" badgeType="pink" />
       <main className="max-w-lg mx-auto px-4 pt-4 space-y-4">
         <AdminTabs />
+
+        <p className="text-xs text-slate-400 bg-noir-900 border border-slate-800 p-3 leading-relaxed">
+          Ticket pedindo recuperação de senha? Gere uma senha temporária em{" "}
+          <Link to="/admin/senhas" className="text-neon-cyan underline">RECUPERAR SENHA</Link> e envie na resposta.
+        </p>
 
         <div role="radiogroup" aria-label="Filtrar por status" className="grid grid-cols-4 gap-1">
           {FILTERS.map((f) => (

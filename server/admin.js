@@ -1,9 +1,11 @@
 // Rotas exclusivas do administrador (UC12, UC13, UC15 e UC16): tickets, reembolsos
-// e denúncias de anúncio. Todas passam por exigeAdmin (401 sem token, 403 usuário comum)
+// denúncias de anúncio e recuperação de senha (senha temporária). Todas passam por exigeAdmin (401 sem token, 403 usuário comum)
 // e seguem a ordem 404 → 409.
 import { Router } from "express";
+import { randomInt } from "node:crypto";
+import bcrypt from "bcryptjs";
 import * as store from "./store.js";
-import { exigeAdmin } from "./auth.js";
+import { exigeAdmin, liberarLimitesDaConta, BCRYPT_CUSTO } from "./auth.js";
 import { fail, parse, sameId, now, applyQuery, exigeGravado } from "./http.js";
 import { notify } from "./notify.js";
 import { exigeItem, removeProductCascade, brl, semSegredoTicket } from "./resources.js";
@@ -47,6 +49,65 @@ router.patch("/admin/tickets/:id", async (req, res) => {
     });
   }
   res.json(updated);
+});
+
+// ---------------------------------------------------------------- Recuperação de senha
+// O projeto não envia e-mail: o usuário abre um ticket de visitante, o admin acha a conta
+// pelo e-mail, gera uma senha temporária e a repassa pela resposta do ticket. O usuário
+// entra com ela e é induzido a trocar (must_change_password: true até o PATCH /usuarios/me/senha).
+
+// Sem caracteres ambíguos (0/O, 1/l/I). 54 símbolos × 12 posições ≈ 69 bits.
+const ALFABETO_SENHA = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+const TAMANHO_SENHA_TEMPORARIA = 12;
+
+// crypto.randomInt é uniforme (sem viés de módulo) e usa o gerador criptográfico do Node.
+function gerarSenhaTemporaria() {
+  let senha = "";
+  for (let i = 0; i < TAMANHO_SENHA_TEMPORARIA; i += 1) senha += ALFABETO_SENHA[randomInt(ALFABETO_SENHA.length)];
+  return senha;
+}
+
+// Só o necessário para o admin conferir a conta: nada de hash, endereço, saldo etc.
+const resumoConta = (p) => ({
+  id: p.id,
+  name: p.name ?? null,
+  handle: p.handle,
+  email: p.email,
+  role: p.role === "admin" ? "admin" : "user",
+  account_status: p.account_status ?? "active",
+  created_at: p.created_at ?? null,
+});
+
+// Busca exata (sem diferenciar maiúsculas) por e-mail. Sem e-mail → 400: nunca lista todos.
+router.get("/admin/usuarios", async (req, res) => {
+  const { email } = parse(S.adminUserSearchSchema, req.query);
+  const achados = await store.find("profiles", (p) => String(p.email ?? "").toLowerCase() === email);
+  res.json(achados.slice(0, 1).map(resumoConta));
+});
+
+router.post("/admin/usuarios/:id/senha-temporaria", async (req, res) => {
+  const alvo = await exigeItem("profiles", req.params.id, "Usuário");
+  if (alvo.role === "admin") {
+    fail(403, "Não é possível gerar senha temporária para um administrador. Use a troca de senha do próprio perfil.");
+  }
+
+  const temporary_password = gerarSenhaTemporaria();
+  const password_hash = await bcrypt.hash(temporary_password, BCRYPT_CUSTO);
+  // password_changed_at derruba todos os tokens emitidos antes (mesma regra da troca de senha).
+  const atualizado = exigeGravado(
+    await store.update("profiles", alvo.id, {
+      password_hash,
+      password_changed_at: now(),
+      must_change_password: true,
+    }),
+    "Usuário",
+  );
+  liberarLimitesDaConta(atualizado);
+
+  res.json({
+    message: "Senha temporária gerada. Repasse ao usuário pela resposta do ticket: ela não será exibida de novo.",
+    temporary_password,
+  });
 });
 
 // ---------------------------------------------------------------- Reembolsos

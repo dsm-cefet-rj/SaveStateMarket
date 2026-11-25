@@ -37,6 +37,10 @@ export function criarLimitador({ max, janelaMs }) {
       if (registro) registro.count = Math.max(0, registro.count - 1);
     },
     reset: (chave) => registros.delete(chave),
+    // Apaga todas as chaves que satisfazem o predicado (ex.: todas as de um e-mail, em qualquer IP).
+    resetWhere(predicado) {
+      for (const chave of [...registros.keys()]) if (predicado(chave)) registros.delete(chave);
+    },
     resetAll: () => registros.clear(),
   };
   limitadores.add(limitador);

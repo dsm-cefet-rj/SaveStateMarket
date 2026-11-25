@@ -1,6 +1,7 @@
 import React from 'react';
 import CrtToggle from "./CrtToggle";
 import DesktopNav from "./DesktopNav";
+import PasswordChangeBanner from "./PasswordChangeBanner";
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -116,6 +117,9 @@ export default function Header({
       <div className="hidden lg:block border-t border-noir-800/80">
         <DesktopNav className="max-w-6xl mx-auto px-4" />
       </div>
+
+      {/* Senha temporária (recuperação pelo admin): aviso fixo até o usuário trocar a senha. */}
+      <PasswordChangeBanner />
     </header>
   );
 }

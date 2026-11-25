@@ -30,17 +30,20 @@ export const sameId = (a, b) => a != null && b != null && String(a) === String(b
 
 export const now = () => new Date().toISOString();
 
-// Perfil devolvido ao próprio usuário: tudo, menos o hash da senha.
+// Perfil devolvido ao próprio usuário: tudo, menos o hash da senha. must_change_password
+// sempre vem como boolean (true depois que o admin gera uma senha temporária).
 export function privateProfile(profile) {
   if (!profile) return null;
   const { password_hash, ...safe } = profile; // eslint-disable-line no-unused-vars
-  return safe;
+  return { ...safe, must_change_password: profile.must_change_password === true };
 }
 
-// Perfil público: sem e-mail, hash, endereço, status da conta e papel (role).
+// Perfil público: sem e-mail, hash, endereço, status da conta, papel (role) e
+// must_change_password.
 export function publicProfile(profile) {
   if (!profile) return null;
-  const { password_hash, email, shipping_address, account_status, role, ...safe } = profile; // eslint-disable-line no-unused-vars
+  // eslint-disable-next-line no-unused-vars
+  const { password_hash, email, shipping_address, account_status, role, must_change_password, password_changed_at, ...safe } = profile;
   return safe;
 }
 

@@ -160,8 +160,38 @@ test("negociação: não aceita a própria proposta; dono não negocia consigo",
   assert.equal(own.status, 403);
   const ok = await call("PATCH", `/offers/${offer.id}`, { token: ana.token, body: { status: "ACCEPTED" } });
   assert.equal(ok.status, 200);
-  const closed = await call("POST", "/messages", { token: bruno.token, body: { offer_id: offer.id, text: "oi" } });
-  assert.equal(closed.status, 409);
+  // #53: chat segue aberto depois do aceite.
+  const aberto = await call("POST", "/messages", { token: bruno.token, body: { offer_id: offer.id, text: "oi" } });
+  assert.equal(aberto.status, 201);
+});
+
+test("#53: chat aceita mensagens em ACCEPTED (201) e bloqueia em REJECTED (409)", async () => {
+  const vend = await signup("Vend53");
+  const comp = await signup("Comp53");
+  const intruso = await signup("Intruso53");
+  const prod = await call("POST", "/products", { token: vend.token, body: { game_id: "game-002", price: 200 } });
+  assert.equal(prod.status, 201);
+
+  const aceita = await call("POST", "/offers", { token: comp.token, body: { product_id: prod.body.id, offered_price: 180 } });
+  const ok = await call("PATCH", `/offers/${aceita.body.id}`, { token: vend.token, body: { status: "ACCEPTED" } });
+  assert.equal(ok.body.status, "ACCEPTED");
+  for (const [parte, text] of [[comp, "Pode enviar pelos Correios?"], [vend, "Envio amanhã."]]) {
+    const msg = await call("POST", "/messages", { token: parte.token, body: { offer_id: aceita.body.id, text } });
+    assert.equal(msg.status, 201);
+    assert.equal(msg.body.sender_id, parte.id);
+  }
+  // Quem não participa continua barrado.
+  const alheia = await call("POST", "/messages", { token: intruso.token, body: { offer_id: aceita.body.id, text: "oi" } });
+  assert.equal(alheia.status, 403);
+
+  const recusada = await call("POST", "/offers", { token: intruso.token, body: { product_id: prod.body.id, offered_price: 50 } });
+  const rej = await call("PATCH", `/offers/${recusada.body.id}`, { token: vend.token, body: { status: "REJECTED" } });
+  assert.equal(rej.body.status, "REJECTED");
+  for (const parte of [intruso, vend]) {
+    const msg = await call("POST", "/messages", { token: parte.token, body: { offer_id: recusada.body.id, text: "e agora?" } });
+    assert.equal(msg.status, 409);
+    assert.equal(msg.body.message, "Negociação recusada: o chat está em modo somente leitura.");
+  }
 });
 
 test("alerta por título: GTA VI até R$ 200 dispara com anúncio de 'G.T.A. VI' a R$ 199", async () => {
@@ -803,9 +833,12 @@ test("#18: venda aprovada preserva a negociação ACCEPTED e o chat; as outras s
   }
   // Quem não participa continua sem acesso.
   assert.equal((await call("GET", `/offers/${aceita.body.id}`, { token: curioso.token })).status, 403);
-  // Chat segue somente leitura e a negociação aceita continua não excluível.
+  // #53: o chat da aceita segue aberto mesmo com o anúncio removido (product_removed: true),
+  // e a negociação aceita continua não excluível.
   const nova = await call("POST", "/messages", { token: comprador.token, body: { offer_id: aceita.body.id, text: "Chegou?" } });
-  assert.equal(nova.status, 409);
+  assert.equal(nova.status, 201);
+  const resposta = await call("POST", "/messages", { token: vendedora.token, body: { offer_id: aceita.body.id, text: "Enviado." } });
+  assert.equal(resposta.status, 201);
   const del = await call("DELETE", `/offers/${aceita.body.id}`, { token: comprador.token });
   assert.equal(del.status, 409);
 });
