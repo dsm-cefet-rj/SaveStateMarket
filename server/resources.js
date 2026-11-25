@@ -104,13 +104,12 @@ router.delete("/products/:id", exigeJwt, async (req, res) => {
   res.json({});
 });
 
-// ---------------------------------------------------------------- Catálogo (somente leitura)
+// ---------------------------------------------------------------- Catálogo (leitura pública; a escrita do admin fica em catalog.js)
 router.get("/games", async (req, res) => res.json(applyQuery(await store.list("games"), req.query)));
 router.get("/games/:id", async (req, res) => res.json(await exigeItem("games", req.params.id, "Jogo")));
 
 // ---------------------------------------------------------------- Referência de preço (cache CheapShark)
-// Leitura e escrita públicas de propósito: visitantes também consultam o benchmark.
-// TODO: mover a consulta à CheapShark para o servidor e fechar a escrita.
+// Aqui só a leitura é pública (visitantes consultam o benchmark); o lookup e a escrita (só admin) ficam em catalog.js.
 router.get("/price_references", async (req, res) => res.json(applyQuery(await store.list("price_references"), req.query)));
 
 // ---------------------------------------------------------------- Avaliações
