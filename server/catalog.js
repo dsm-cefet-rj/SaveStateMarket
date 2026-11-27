@@ -7,6 +7,8 @@ import * as store from "./store.js";
 import { exigeJwt, exigeAdmin } from "./auth.js";
 import { fail, parse, sameId, now, exigeGravado } from "./http.js";
 import { urlSegura } from "./schemas.js";
+import { criarLimitador, ipDe } from "./rateLimit.js";
+import { refKey } from "./refKey.js";
 
 const router = Router();
 
@@ -41,18 +43,10 @@ const manualReferenceSchema = z.object({
 const manualReferenceUpdateSchema = z.object({ price_brl: money });
 
 // ---------------------------------------------------------------- Helpers
-// Mesma normalização usada no front (src/services/priceReference.js).
-const refKey = (text) =>
-  String(text || "")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-
-const exigeItem = async (collection, id, label) => {
+// feminino: "Referência não encontrada." em vez de "Referência não encontrado." (#49).
+const exigeItem = async (collection, id, label, feminino = false) => {
   const item = await store.get(collection, id);
-  if (!item) fail(404, `${label} não encontrado.`);
+  if (!item) fail(404, `${label} não encontrad${feminino ? "a" : "o"}.`);
   return item;
 };
 
@@ -65,26 +59,39 @@ const linkedProducts = async (game) =>
       (!p.game_id && refKey(p.title) === refKey(game.title) && p.platform === game.platform),
   );
 
+const JOGO_DUPLICADO = "Este jogo já existe no catálogo para esta plataforma.";
+
 async function exigeJogoUnico(title, platform, ignoreId) {
   const duplicate = await store.find(
     "games",
     (g) => !sameId(g.id, ignoreId) && refKey(g.title) === refKey(title) && g.platform === platform,
   );
-  if (duplicate.length) fail(409, "Este jogo já existe no catálogo para esta plataforma.", "title");
+  if (duplicate.length) fail(409, JOGO_DUPLICADO, "title");
 }
+
+// #42: a checagem acima não cobre duas requisições em paralelo; o índice único
+// (ref_key, plataforma) garante um só jogo, e o 23505 dele vira o mesmo 409.
+const isJogoDuplicado = (error) => error.code === "23505" && error.constraint === store.GAME_UNIQUE_INDEX;
 
 // ---------------------------------------------------------------- Catálogo (UC13): só admin escreve
 router.post("/games", exigeJwt, exigeAdmin, async (req, res) => {
   const body = parse(gameSchema, req.body);
   await exigeJogoUnico(body.title, body.platform);
-  const created = await store.insert("games", {
-    id: store.newId("game-"),
-    title: body.title,
-    platform: body.platform,
-    region: body.region || "NTSC-U",
-    cover_url: body.cover_url || "",
-    created_at: now(),
-  });
+  let created;
+  try {
+    created = await store.insert("games", {
+      id: store.newId("game-"),
+      title: body.title,
+      platform: body.platform,
+      region: body.region || "NTSC-U",
+      cover_url: body.cover_url || "",
+      ref_key: refKey(body.title),
+      created_at: now(),
+    });
+  } catch (error) {
+    if (isJogoDuplicado(error)) fail(409, JOGO_DUPLICADO, "title");
+    throw error;
+  }
   res.status(201).json(created);
 });
 
@@ -96,7 +103,16 @@ router.patch("/games/:id", exigeJwt, exigeAdmin, async (req, res) => {
   await exigeJogoUnico(title, platform, game.id);
 
   const linked = await linkedProducts(game); // antes de alterar o jogo
-  const updated = exigeGravado(await store.update("games", game.id, { ...body, updated_at: now() }), "Jogo");
+  let updated;
+  try {
+    updated = exigeGravado(
+      await store.update("games", game.id, { ...body, ref_key: refKey(title), updated_at: now() }),
+      "Jogo",
+    );
+  } catch (error) {
+    if (isJogoDuplicado(error)) fail(409, JOGO_DUPLICADO, "title");
+    throw error;
+  }
   // O anúncio guarda uma cópia de título e plataforma: mantém tudo coerente com o catálogo.
   for (const product of linked) await store.update("products", product.id, { game_id: game.id, title, platform });
   res.json(updated);
@@ -120,8 +136,16 @@ const CHEAPSHARK_URL = "https://www.cheapshark.com/api/1.0/games";
 const FX_URL = "https://economia.awesomeapi.com.br/json/last/USD-BRL";
 const FALLBACK_USD_BRL = 5.5; // só se a API de câmbio falhar
 const TTL_MS = 24 * 60 * 60 * 1000;
+const FALHA_TTL_MS = 5 * 60 * 1000; // depois de uma falha da CheapShark, não insiste por 5 min
+const BENCHMARK_INDISPONIVEL = "Benchmark externo indisponível no momento.";
 
 const inflight = new Map(); // evita duas consultas simultâneas do mesmo título
+const falhas = new Map(); // chave do título → instante até o qual não se consulta de novo
+
+// Usado pelos testes para não deixar a memória de falhas vazar entre cenários.
+export function resetFalhasLookup() {
+  falhas.clear();
+}
 
 // Usa o fetch global na hora da chamada (os testes trocam por um stub).
 async function getJson(url, timeoutMs) {
@@ -183,19 +207,28 @@ async function consultCheapShark(title) {
 
 async function resolveReference(title) {
   const key = refKey(title);
-  const cached = (await store.find("price_references", (r) => r.ref_key === key))[0];
+  const cached = (await store.findBy("price_references", { ref_key: key }))[0];
   // Referência manual (admin) não vence; a da CheapShark vale por 24h.
   const fresh =
     cached && (cached.source === "MANUAL" || Date.now() - new Date(cached.fetched_at).getTime() < TTL_MS);
   if (fresh) return cached;
 
+  // #31: a CheapShark falhou há pouco. Não tenta de novo a cada requisição (cada tentativa
+  // pode levar até 8 s): usa o cache vencido, se houver, ou responde 502 direto.
+  if ((falhas.get(key) ?? 0) > Date.now()) {
+    if (cached) return cached;
+    fail(502, BENCHMARK_INDISPONIVEL);
+  }
+
   let data;
   try {
     data = await consultCheapShark(title);
   } catch {
+    falhas.set(key, Date.now() + FALHA_TTL_MS);
     if (cached) return cached; // cache vencido é melhor que nada
-    fail(502, "Benchmark externo indisponível no momento.");
+    fail(502, BENCHMARK_INDISPONIVEL);
   }
+  falhas.delete(key);
   const record = { ...data, ref_key: key, title, fetched_at: now() };
   // #44: se o cache foi apagado no meio (update → null), grava um registro novo.
   return (
@@ -212,19 +245,20 @@ function lookup(title) {
   return inflight.get(key);
 }
 
-// Só consulta títulos que existem no catálogo ou em algum anúncio: ninguém usa a API
-// como proxy livre para a CheapShark nem enche o banco com títulos inventados.
-const knownTitle = async (title) => {
-  const key = refKey(title);
-  return (
-    (await store.find("games", (g) => refKey(g.title) === key))[0]?.title ||
-    (await store.find("products", (p) => refKey(p.title) === key))[0]?.title ||
-    null
-  );
-};
+// #31 e #43: só consulta títulos do catálogo (games), com filtro no SQL: ninguém usa a API
+// como proxy livre para a CheapShark, e a rota pública não varre mais a tabela de anúncios.
+const knownTitle = async (title) => (await store.findBy("games", { ref_key: refKey(title) }))[0]?.title || null;
+
+// #43: limite de consultas por IP na rota pública (300 por minuto; o feed pede um benchmark
+// por anúncio, e o front guarda cada resposta por 1 hora).
+const lookupLimiter = criarLimitador({ max: 300, janelaMs: 60 * 1000 });
 
 // Pública: visitantes também veem o benchmark. Quem consulta o provedor externo é o servidor.
 router.get("/price_references/lookup", async (req, res) => {
+  const ip = ipDe(req);
+  if (lookupLimiter.bloqueado(ip)) fail(429, "Muitas consultas de benchmark. Tente novamente em instantes.");
+  lookupLimiter.hit(ip);
+
   const title = String(req.query.title || "").trim();
   if (!title) fail(400, "Informe o título do jogo.", "title");
   const canonical = await knownTitle(title);
@@ -254,7 +288,7 @@ router.post("/price_references", exigeJwt, exigeAdmin, async (req, res) => {
     price_brl: Math.round(body.price_brl * 100) / 100,
     fetched_at: now(),
   };
-  const cached = (await store.find("price_references", (r) => r.ref_key === key))[0];
+  const cached = (await store.findBy("price_references", { ref_key: key }))[0];
   // #44: se a referência sumiu entre a busca e o update (null), segue para criar uma nova (201).
   const atualizada = cached ? await store.update("price_references", cached.id, record) : null;
   if (atualizada) return res.json(atualizada);
@@ -262,7 +296,7 @@ router.post("/price_references", exigeJwt, exigeAdmin, async (req, res) => {
 });
 
 router.patch("/price_references/:id", exigeJwt, exigeAdmin, async (req, res) => {
-  const ref = await exigeItem("price_references", req.params.id, "Referência");
+  const ref = await exigeItem("price_references", req.params.id, "Referência", true);
   const body = parse(manualReferenceUpdateSchema, req.body);
   const updated = await store.update("price_references", ref.id, {
     source: "MANUAL",
@@ -276,12 +310,13 @@ router.patch("/price_references/:id", exigeJwt, exigeAdmin, async (req, res) => 
     price_brl: Math.round(body.price_brl * 100) / 100,
     fetched_at: now(),
   });
-  res.json(exigeGravado(updated, "Referência"));
+  if (!updated) fail(404, "Referência não encontrada.");
+  res.json(updated);
 });
 
 // Remove o override manual (ou um registro ruim); a próxima consulta volta à CheapShark.
 router.delete("/price_references/:id", exigeJwt, exigeAdmin, async (req, res) => {
-  const ref = await exigeItem("price_references", req.params.id, "Referência");
+  const ref = await exigeItem("price_references", req.params.id, "Referência", true);
   await store.remove("price_references", ref.id);
   res.json({});
 });

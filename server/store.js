@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import pg from "pg";
+import { refKey } from "./refKey.js";
 
 const { Pool } = pg;
 const DB_PATH = path.resolve(process.env.DB_PATH || "db.json");
@@ -108,6 +109,7 @@ export async function initialize() {
 
   await ensureReviewUniqueIndex();
   await ensureReportUniqueIndex();
+  await ensureGameUniqueIndex();
   initialized = true;
 }
 
@@ -216,6 +218,70 @@ export async function ensureReportUniqueIndex() {
   }
 }
 
+// Nome do índice único dos jogos (#42): as rotas de /games tratam o 23505 dele como 409.
+export const GAME_UNIQUE_INDEX = "savestate_games_key_platform_uq";
+
+// Um só jogo por (título normalizado, plataforma). O título normalizado fica gravado no
+// próprio jogo, em ref_key (o índice não consegue normalizar acentos sozinho). Numa transação
+// com trava exclusiva, para cada jogo, na ordem em que foram gravados:
+// 1) o primeiro de cada (ref_key, plataforma) fica e recebe o ref_key, se ainda não tiver;
+// 2) os repetidos são apagados, e os anúncios que apontavam para eles (game_id) passam para
+//    o que ficou, então nenhum anúncio perde o jogo; 3) o índice é criado.
+// Rodar de novo não muda nada. Exportada só para os testes; a API a chama via initialize().
+export async function ensureGameUniqueIndex() {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(`LOCK TABLE ${recordsTable} IN SHARE ROW EXCLUSIVE MODE`);
+    const { rows: games } = await client.query(
+      `SELECT id, data->>'title' AS title, data->>'platform' AS platform, data->>'ref_key' AS ref_key
+         FROM ${recordsTable}
+        WHERE collection = 'games'
+        ORDER BY sequence`,
+    );
+
+    const kept = new Map(); // "ref_key|plataforma" → id do jogo que ficou
+    let merged = 0;
+    for (const game of games) {
+      const key = refKey(game.title);
+      const group = `${key}|${game.platform}`;
+      if (!kept.has(group)) {
+        kept.set(group, game.id);
+        if (game.ref_key !== key) {
+          await client.query(
+            `UPDATE ${recordsTable}
+                SET data = data || jsonb_build_object('ref_key', $2::text)
+              WHERE collection = 'games' AND id = $1`,
+            [game.id, key],
+          );
+        }
+        continue;
+      }
+      await client.query(
+        `UPDATE ${recordsTable}
+            SET data = data || jsonb_build_object('game_id', $2::text)
+          WHERE collection = 'products' AND data->>'game_id' = $1`,
+        [game.id, kept.get(group)],
+      );
+      await client.query(`DELETE FROM ${recordsTable} WHERE collection = 'games' AND id = $1`, [game.id]);
+      merged += 1;
+    }
+    if (merged) console.log(`[store] ${merged} jogo(s) duplicado(s) unificado(s) no catálogo.`);
+
+    await client.query(
+      `CREATE UNIQUE INDEX IF NOT EXISTS ${GAME_UNIQUE_INDEX}
+         ON ${recordsTable} ((data->>'ref_key'), (data->>'platform'))
+         WHERE collection = 'games' AND data->>'ref_key' IS NOT NULL`,
+    );
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 export async function list(name) {
   assertCollection(name);
   const { rows } = await pool.query(
@@ -227,6 +293,27 @@ export async function list(name) {
 
 export async function find(name, predicate) {
   return (await list(name)).filter(predicate);
+}
+
+// Filtro por igualdade feito no SQL (#43): traz só as linhas que casam, em vez da coleção
+// inteira com as imagens. filters: { campo: valor }; valor null/undefined exige campo ausente.
+// Campos e valores vão sempre como parâmetros $n, comparados como texto (data->>'campo').
+export async function findBy(name, filters = {}) {
+  assertCollection(name);
+  const params = [name];
+  const clauses = Object.entries(filters).map(([field, value]) => {
+    params.push(field);
+    const key = `$${params.length}`;
+    if (value === null || value === undefined) return `(data->>(${key}::text)) IS NULL`;
+    params.push(String(value));
+    return `(data->>(${key}::text)) = $${params.length}`;
+  });
+  const where = clauses.length ? ` AND ${clauses.join(" AND ")}` : "";
+  const { rows } = await pool.query(
+    `SELECT data FROM ${recordsTable} WHERE collection = $1${where} ORDER BY sequence`,
+    params,
+  );
+  return rows.map(({ data }) => data);
 }
 
 export async function get(name, id) {
