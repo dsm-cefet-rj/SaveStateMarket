@@ -8,7 +8,7 @@ A nota de cada aluno é a parte comum do grupo mais a qualidade individual. Quem
 | --- | ---: |
 | Matheus Dinis Francellino | 70 |
 | Luciano Cunha Damaso Mello | 35 |
-| Bernardo Dias Borio | 35 |
+| Bernardo Dias Borio | 70 |
 
 ## Parte comum — 35/60
 
@@ -47,6 +47,6 @@ O catálogo separa carregando e lista vazia. A proposta só segue depois de `res
 
 O commit "Versão inicial do sistema", no nome LumeMello, cria as páginas HTML `index.html`, `login.html`, `offers.html`, `product.html`, `profile.html`, `sell.html` e `ticket.html`. O commit seguinte de Matheus, "react1.0", apaga essas páginas e coloca o React que está no ar. Os outros commits de LumeMello alteram o README. O refinamento atribui a ele condição da mídia, anúncio, jogo e transação. Essa parte, na entrega que roda, está no histórico de Matheus. A nota é a parte comum do grupo, 35 pontos. Sem commit no aplicativo React, não há parte individual a avaliar.
 
-## Bernardo Dias Borio — 35
+## Bernardo Dias Borio — 70
 
-Não há commit, e-mail nem arquivo com o nome dele no repositório. O refinamento atribui a ele a referência de preço e, junto com Luciano, o jogo base. O banner de benchmark está em `src/pages/MarketFeed.jsx`, no commit "react1.0" de Matheus. A nota é a parte comum do grupo, 35 pontos. Sem commit, não há parte individual a avaliar.
+Na entrega da AV1 não havia commit, e-mail nem arquivo no nome dele. O refinamento atribui a ele a referência de preço e, junto com Luciano, o jogo base. O banner de benchmark está em `src/pages/MarketFeed.jsx`, no commit "react1.0" de Matheus. A partir de 31/10 a `main` tem commits no nome dele: a API provisória, o admin e a correção do servidor. A nota fica em 70, a menor nota individual do grupo.
