@@ -54,6 +54,10 @@ export default function Checkout() {
         setOrderStatus(latestOrder.status);
         setPollingError("");
 
+        if (latestOrder.status === "expired") {
+          window.clearInterval(intervalId);
+          return;
+        }
         if (latestOrder.status === "approved") {
           window.clearInterval(intervalId);
           setPaymentApproved(true);
@@ -182,6 +186,17 @@ export default function Checkout() {
               <span className="font-pixel text-lg text-neon-mint whitespace-nowrap">{formatBRL(order.total)}</span>
             </div>
 
+            {orderStatus === "expired" ? (
+              <div role="status" className="border border-neon-amber bg-noir-950 p-4 text-center space-y-3">
+                <p className="text-xs font-bold text-neon-amber">RESERVA EXPIRADA</p>
+                <p className="text-[10px] text-slate-300">O prazo de 15 minutos terminou. Este código PIX não deve mais ser pago.</p>
+                <button type="button" onClick={() => { setOrder(null); setOrderStatus("pending"); setActionError(""); }}
+                  className="w-full py-2 bg-neon-cyan text-noir-950 text-xs font-black">
+                  INICIAR NOVO CHECKOUT
+                </button>
+              </div>
+            ) : (
+            <>
             <div className="flex flex-col items-center gap-3">
               <div className="bg-white p-3">
                 <QRCodeSVG value={order.pix_copy_paste} size={220} level="M" includeMargin />
@@ -206,6 +221,8 @@ export default function Checkout() {
               <p className="text-[10px] text-slate-500">Aguardando confirmação do administrador. Verificação a cada 3 segundos...</p>
               {pollingError && <p role="alert" className="text-[10px] text-neon-pink">{pollingError}</p>}
             </div>
+            </>
+            )}
             {actionError && <p role="alert" className="text-xs font-bold text-neon-pink">⚠ {actionError}</p>}
           </section>
         ) : items.length === 0 ? (
@@ -253,7 +270,7 @@ export default function Checkout() {
                   onChange={() => setPaymentMethod("PIX")} className="accent-emerald-400" />
                 <span>
                   <span className="block text-xs font-bold text-neon-mint">PIX</span>
-                  <span className="block mt-1 text-[10px] text-slate-400">Pagamento instantâneo simulado</span>
+                  <span className="block mt-1 text-[10px] text-slate-400">PIX // reserva por 15 minutos</span>
                 </span>
               </label>
             </fieldset>

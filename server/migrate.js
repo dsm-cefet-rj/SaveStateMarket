@@ -82,8 +82,14 @@ export async function migrate() {
 
   for (const order of await store.list("orders")) {
     const pix_copy_paste = createDemoPixPayload(order.total, order.id);
-    if (order.pix_copy_paste !== pix_copy_paste) {
-      await store.update("orders", order.id, { pix_copy_paste });
+    const patch = {};
+    if (order.pix_copy_paste !== pix_copy_paste) patch.pix_copy_paste = pix_copy_paste;
+    if (order.status === "pending" && !order.pending_expires_at) {
+      patch.status = "expired";
+      patch.expired_at = now();
+    }
+    if (Object.keys(patch).length) {
+      await store.update("orders", order.id, patch);
       changed += 1;
     }
   }

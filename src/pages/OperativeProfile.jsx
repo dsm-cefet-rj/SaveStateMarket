@@ -468,7 +468,7 @@ export default function OperativeProfile() {
                   {orderRefunds.map((refund) => (
                     <p key={refund.id} className="text-xs text-neon-amber">
                       O vendedor cancelou a entrega. Reembolso de {formatBRL(refund.amount)}:{" "}
-                      {refund.status === "released" ? "concluído" : refund.status === "paid" ? "pago pelo vendedor" : "pendente"}.
+                      {refund.status === "released" ? "concluído" : refund.status === "paid" ? "confirmado pelo administrador" : "aguardando confirmação"}.
                     </p>
                   ))}
                   {order.status === "approved" && (

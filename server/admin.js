@@ -16,18 +16,52 @@ router.use("/admin", exigeAdmin);
 
 const TICKET_STATUS_LABEL = { OPEN: "aberto", IN_PROGRESS: "em andamento", CLOSED: "fechado" };
 
+const criarRegistroAuditoria = (req, action, entity_type, entity_id, details = {}) => ({
+  id: store.newId("AUD-"),
+  actor_id: req.user.id,
+  action,
+  entity_type,
+  entity_id: String(entity_id),
+  details,
+  created_at: now(),
+});
+
+async function registrarAcaoAdmin(req, action, entity_type, entity_id, details = {}) {
+  await store.insert("admin_audit", criarRegistroAuditoria(req, action, entity_type, entity_id, details));
+}
+
+router.get("/admin/audit", async (req, res) => {
+  res.json(applyQuery(await store.list("admin_audit"), req.query));
+});
+
 // ---------------------------------------------------------------- Pagamentos de pedidos
 router.get("/admin/orders", async (req, res) => {
-  res.json(applyQuery(await store.list("orders"), req.query));
+  await store.expirePendingOrders();
+  const rows = (await store.list("orders")).map((order) => ({
+    id: order.id,
+    total: order.total,
+    status: order.status,
+    buyer_id: order.buyer_id,
+    buyer_handle: order.buyer_handle,
+    item_titles: (order.items || []).map((item) => item.title),
+    created_at: order.created_at,
+    pending_expires_at: order.pending_expires_at ?? null,
+    approved_at: order.approved_at ?? null,
+  }));
+  res.json(applyQuery(rows, req.query));
 });
 
 router.patch("/admin/orders/:id/confirmar-pagamento", async (req, res) => {
+  await store.expirePendingOrders();
   const order = await exigeItem("orders", req.params.id, "Pedido");
-  if (order.status !== "pending") fail(409, "Este pedido não está aguardando confirmação de pagamento.");
-  const updated = exigeGravado(
-    await store.update("orders", order.id, { status: "approved", approved_at: now(), approved_by: req.user.id }),
-    "Pedido",
+  const confirmedAt = now();
+  const updated = await store.confirmOrderPaymentAndAudit(
+    order.id,
+    req.user.id,
+    confirmedAt,
+    criarRegistroAuditoria(req, "ORDER_PAYMENT_CONFIRMED", "order", order.id, { total: order.total }),
   );
+  if (!updated) fail(409, "Este pedido não está aguardando pagamento ou a reserva expirou.");
   for (const item of order.items || []) await removeProductCascade(item.product_id);
   for (const sellerId of new Set((order.items || []).map((item) => String(item.seller_id)))) {
     const titles = order.items.filter((item) => sameId(item.seller_id, sellerId)).map((item) => item.title);
@@ -59,7 +93,19 @@ router.patch("/admin/tickets/:id", async (req, res) => {
     patch.replied_at = patch.updated_at;
     patch.replied_by = req.user.id;
   }
-  const updated = semSegredoTicket(exigeGravado(await store.update("tickets", ticket.id, patch), "Ticket"));
+  const updated = semSegredoTicket(exigeGravado(
+    await store.updateWhereAndAudit(
+      "tickets",
+      ticket.id,
+      patch,
+      {},
+      criarRegistroAuditoria(req, "TICKET_UPDATED", "ticket", ticket.id, {
+        status: body.status ?? ticket.status,
+        replied: body.admin_reply !== undefined,
+      }),
+    ),
+    "Ticket",
+  ));
 
   // Visitante (GUEST_SESSION) não tem conta: o admin usa o contact_email exibido na tela.
   if (ticket.author_id && ticket.author_id !== "GUEST_SESSION") {
@@ -120,11 +166,17 @@ router.post("/admin/usuarios/:id/senha-temporaria", async (req, res) => {
   const password_hash = await bcrypt.hash(temporary_password, BCRYPT_CUSTO);
   // password_changed_at derruba todos os tokens emitidos antes (mesma regra da troca de senha).
   const atualizado = exigeGravado(
-    await store.update("profiles", alvo.id, {
-      password_hash,
-      password_changed_at: now(),
-      must_change_password: true,
-    }),
+    await store.updateWhereAndAudit(
+      "profiles",
+      alvo.id,
+      {
+        password_hash,
+        password_changed_at: now(),
+        must_change_password: true,
+      },
+      {},
+      criarRegistroAuditoria(req, "USER_PASSWORD_RESET", "profile", alvo.id),
+    ),
     "Usuário",
   );
   liberarLimitesDaConta(atualizado);
@@ -142,11 +194,15 @@ router.get("/admin/refunds", async (req, res) => {
 
 router.patch("/admin/refunds/:id/confirmar-pagamento", async (req, res) => {
   const refund = await exigeItem("refunds", req.params.id, "Reembolso");
-  if (refund.status !== "pending") fail(409, "Este reembolso não está aguardando confirmação de pagamento.");
-  const updated = exigeGravado(
-    await store.update("refunds", refund.id, { status: "paid", paid_at: now(), paid_confirmed_by: req.user.id }),
-    "Reembolso",
+  const confirmedAt = now();
+  const updated = await store.updateWhereAndAudit(
+    "refunds",
+    refund.id,
+    { status: "paid", paid_at: confirmedAt, paid_confirmed_by: req.user.id },
+    { status: { eq: "pending" } },
+    criarRegistroAuditoria(req, "REFUND_PAYMENT_CONFIRMED", "refund", refund.id, { amount: refund.amount }),
   );
+  if (!updated) fail(409, "Este reembolso não está aguardando confirmação de pagamento.");
   await notify(refund.buyer_id, {
     type: "REFUND",
     title: "Reembolso confirmado",
@@ -165,12 +221,15 @@ router.patch("/admin/refunds/:id/confirmar-pagamento", async (req, res) => {
 // Fluxo pending → paid (administrador confirma) → released (administrador libera a conta).
 router.patch("/admin/refunds/:id/liberar", async (req, res) => {
   const refund = await exigeItem("refunds", req.params.id, "Reembolso");
-  if (refund.status !== "paid") fail(409, "Só é possível liberar reembolsos já confirmados pelo administrador.");
-
-  const updated = exigeGravado(
-    await store.update("refunds", refund.id, { status: "released", released_at: now(), released_by: req.user.id }),
-    "Reembolso",
+  const releasedAt = now();
+  const updated = await store.updateWhereAndAudit(
+    "refunds",
+    refund.id,
+    { status: "released", released_at: releasedAt, released_by: req.user.id },
+    { status: { eq: "paid" } },
+    criarRegistroAuditoria(req, "REFUND_RELEASED", "refund", refund.id, { amount: refund.amount }),
   );
+  if (!updated) fail(409, "Só é possível liberar reembolsos já confirmados pelo administrador.");
   const emAberto = await store.find(
     "refunds",
     (r) => sameId(r.seller_id, refund.seller_id) && (r.status === "pending" || r.status === "paid"),
@@ -210,7 +269,17 @@ router.patch("/admin/reports/:id", async (req, res) => {
   const report = await exigeItem("reports", req.params.id, "Denúncia");
   parse(S.adminReportUpdateSchema, req.body);
   if (report.status !== "OPEN") fail(409, "Esta denúncia já foi resolvida.");
-  const updated = await store.update("reports", report.id, { status: "DISMISSED", resolved_at: now(), resolved_by: req.user.id });
+  const updated = await store.updateWhereAndAudit(
+    "reports",
+    report.id,
+    { status: "DISMISSED", resolved_at: now(), resolved_by: req.user.id },
+    { status: { eq: "OPEN" } },
+    criarRegistroAuditoria(req, "REPORT_DISMISSED", "report", report.id),
+  );
+  if (!updated) {
+    if (!await store.get("reports", report.id)) fail(404, "Denúncia não encontrado.");
+    fail(409, "Esta denúncia já foi resolvida.");
+  }
   res.json(exigeGravado(updated, "Denúncia"));
 });
 
@@ -218,6 +287,7 @@ router.patch("/admin/reports/:id", async (req, res) => {
 router.delete("/admin/products/:id", async (req, res) => {
   const product = await exigeItem("products", req.params.id, "Anúncio");
   await removeProductCascade(product.id);
+  await registrarAcaoAdmin(req, "PRODUCT_REMOVED", "product", product.id, { title: product.title });
 
   const resolved_at = now();
   const abertas = await store.find("reports", (r) => sameId(r.product_id, product.id) && r.status === "OPEN");

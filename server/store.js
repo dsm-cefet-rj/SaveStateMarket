@@ -25,6 +25,7 @@ const COLLECTIONS = [
   "orders",
   "refunds",
   "reports",
+  "admin_audit",
 ];
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -65,7 +66,10 @@ export async function initialize() {
       WHERE collection = 'profiles' AND data->>'email' IS NOT NULL;
     CREATE UNIQUE INDEX IF NOT EXISTS savestate_profiles_handle_uq
       ON ${recordsTable} (lower(data->>'handle'))
-      WHERE collection = 'profiles' AND data->>'handle' IS NOT NULL
+      WHERE collection = 'profiles' AND data->>'handle' IS NOT NULL;
+    CREATE INDEX IF NOT EXISTS savestate_orders_pending_expiration_idx
+      ON ${recordsTable} ((data->>'pending_expires_at'))
+      WHERE collection = 'orders' AND data->>'status' = 'pending'
   `);
 
   const { rows } = await pool.query(
@@ -376,6 +380,10 @@ export async function updateWhere(name, id, patch, conditions = {}) {
           ? `(data->>(${key}::text)) IS NULL`
           : `(data->>(${key}::text)) = ${param(String(rule.eq))}`,
       );
+    } else if ("gt" in rule) {
+      clauses.push(`(data->>(${key}::text)) > ${param(String(rule.gt))}`);
+    } else if ("lte" in rule) {
+      clauses.push(`(data->>(${key}::text)) <= ${param(String(rule.lte))}`);
     } else {
       throw new Error(`Condição inválida para ${field}.`);
     }
@@ -386,6 +394,274 @@ export async function updateWhere(name, id, patch, conditions = {}) {
     params,
   );
   return rows[0]?.data ?? null;
+}
+
+export async function updateWhereAndAudit(name, id, patch, conditions, auditRecord) {
+  assertCollection(name);
+  const safePatch = Object.fromEntries(
+    Object.entries(patch).filter(([key, value]) => key !== "id" && value !== undefined),
+  );
+  const params = [name, String(id), JSON.stringify(safePatch)];
+  const param = (value) => {
+    params.push(value);
+    return `$${params.length}`;
+  };
+  const clauses = [];
+  for (const [field, rule] of Object.entries(conditions)) {
+    if (!rule || typeof rule !== "object") throw new Error(`Condição inválida para ${field}.`);
+    const key = param(field);
+    if (Array.isArray(rule.in)) {
+      clauses.push(`(data->>(${key}::text)) = ANY(${param(rule.in.map(String))}::text[])`);
+    } else if ("eq" in rule) {
+      clauses.push(
+        rule.eq === null || rule.eq === undefined
+          ? `(data->>(${key}::text)) IS NULL`
+          : `(data->>(${key}::text)) = ${param(String(rule.eq))}`,
+      );
+    } else if ("gt" in rule) {
+      clauses.push(`(data->>(${key}::text)) > ${param(String(rule.gt))}`);
+    } else if ("lte" in rule) {
+      clauses.push(`(data->>(${key}::text)) <= ${param(String(rule.lte))}`);
+    } else {
+      throw new Error(`Condição inválida para ${field}.`);
+    }
+  }
+  const where = clauses.length ? ` AND ${clauses.join(" AND ")}` : "";
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows } = await client.query(
+      `UPDATE ${recordsTable}
+          SET data = data || $3::jsonb
+        WHERE collection = $1 AND id = $2${where}
+        RETURNING data`,
+      params,
+    );
+    if (!rows.length) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+    await client.query(
+      `INSERT INTO ${recordsTable} (collection, id, data) VALUES ('admin_audit', $1, $2::jsonb)`,
+      [String(auditRecord.id), JSON.stringify(auditRecord)],
+    );
+    await client.query("COMMIT");
+    return rows[0].data;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function insertOrderWithReservations(productIds, expiresAt, buildOrder) {
+  const ids = [...new Set(productIds.map(String))].sort();
+  if (ids.length !== productIds.length) return { status: "duplicate_product" };
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows } = await client.query(
+      `SELECT id, data FROM ${recordsTable}
+        WHERE collection = 'products' AND id = ANY($1::text[])
+        ORDER BY id FOR UPDATE`,
+      [ids],
+    );
+    if (rows.length !== ids.length) {
+      await client.query("ROLLBACK");
+      return { status: "missing_product" };
+    }
+
+    const now = new Date();
+    const products = rows.map(({ data }) => data);
+    for (const product of products) {
+      if (product.removal_pending) {
+        await client.query("ROLLBACK");
+        return { status: "reserved" };
+      }
+      const reservedUntil = Date.parse(product.reserved_until || "");
+      if (Number.isFinite(reservedUntil) && reservedUntil > now.getTime()) {
+        await client.query("ROLLBACK");
+        return { status: "reserved" };
+      }
+    }
+
+    const order = buildOrder(products);
+    for (const product of products) {
+      await client.query(
+        `UPDATE ${recordsTable}
+            SET data = data || $2::jsonb
+          WHERE collection = 'products' AND id = $1`,
+        [String(product.id), JSON.stringify({
+          reserved_order_id: String(order.id),
+          reserved_buyer_id: String(order.buyer_id),
+          reserved_until: expiresAt,
+        })],
+      );
+    }
+    await client.query(
+      `INSERT INTO ${recordsTable} (collection, id, data) VALUES ('orders', $1, $2::jsonb)`,
+      [String(order.id), JSON.stringify(order)],
+    );
+    await client.query("COMMIT");
+    return { status: "created", order };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function updateUnreservedProduct(id, patch) {
+  const safePatch = Object.fromEntries(
+    Object.entries(patch).filter(([key, value]) => key !== "id" && value !== undefined),
+  );
+  const now = new Date().toISOString();
+  const { rows } = await pool.query(
+    `UPDATE ${recordsTable}
+        SET data = data || $2::jsonb
+      WHERE collection = 'products' AND id = $1
+        AND COALESCE(data->>'removal_pending', 'false') <> 'true'
+        AND ((data->>'reserved_until') IS NULL OR (data->>'reserved_until') <= $3)
+      RETURNING data`,
+    [String(id), JSON.stringify(safePatch), now],
+  );
+  if (rows.length) return { status: "updated", product: rows[0].data };
+  return (await get("products", id))
+    ? { status: "reserved" }
+    : { status: "missing" };
+}
+
+export async function claimProductRemoval(id) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows } = await client.query(
+      `SELECT data FROM ${recordsTable} WHERE collection = 'products' AND id = $1 FOR UPDATE`,
+      [String(id)],
+    );
+    if (!rows.length) {
+      await client.query("ROLLBACK");
+      return { status: "missing" };
+    }
+    const product = rows[0].data;
+    const reservedUntil = Date.parse(product.reserved_until || "");
+    if (Number.isFinite(reservedUntil) && reservedUntil > Date.now()) {
+      await client.query("ROLLBACK");
+      return { status: "reserved" };
+    }
+    const { rows: updated } = await client.query(
+      `UPDATE ${recordsTable}
+          SET data = data || jsonb_build_object('removal_pending', true)
+        WHERE collection = 'products' AND id = $1 RETURNING data`,
+      [String(id)],
+    );
+    await client.query("COMMIT");
+    return { status: "claimed", product: updated[0].data };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function confirmOrderPaymentAndAudit(orderId, actorId, confirmedAt, auditRecord) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows: orderRows } = await client.query(
+      `SELECT data FROM ${recordsTable} WHERE collection = 'orders' AND id = $1 FOR UPDATE`,
+      [String(orderId)],
+    );
+    const order = orderRows[0]?.data;
+    if (!order || order.status !== "pending" || !(String(order.pending_expires_at || "") > confirmedAt)) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+
+    const productIds = [...new Set((order.items || []).map((item) => String(item.product_id)))].sort();
+    const { rows: productRows } = await client.query(
+      `SELECT id, data FROM ${recordsTable}
+        WHERE collection = 'products' AND id = ANY($1::text[])
+        ORDER BY id FOR UPDATE`,
+      [productIds],
+    );
+    if (productRows.length !== productIds.length || productRows.some(({ data }) =>
+      String(data.reserved_order_id) !== String(order.id) ||
+      !(String(data.reserved_until || "") > confirmedAt)
+    )) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+
+    const updatedOrder = {
+      ...order,
+      status: "approved",
+      approved_at: confirmedAt,
+      approved_by: String(actorId),
+    };
+    await client.query(
+      `UPDATE ${recordsTable} SET data = $2::jsonb WHERE collection = 'orders' AND id = $1`,
+      [String(orderId), JSON.stringify(updatedOrder)],
+    );
+    for (const product of productRows) {
+      await client.query(
+        `UPDATE ${recordsTable}
+            SET data = data || jsonb_build_object(
+              'removal_pending', true,
+              'reserved_order_id', NULL,
+              'reserved_buyer_id', NULL,
+              'reserved_until', NULL)
+          WHERE collection = 'products' AND id = $1`,
+        [product.id],
+      );
+    }
+    await client.query(
+      `INSERT INTO ${recordsTable} (collection, id, data) VALUES ('admin_audit', $1, $2::jsonb)`,
+      [String(auditRecord.id), JSON.stringify(auditRecord)],
+    );
+    await client.query("COMMIT");
+    return updatedOrder;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function expirePendingOrders() {
+  const now = new Date().toISOString();
+  const { rows } = await pool.query(
+    `SELECT data FROM ${recordsTable}
+      WHERE collection = 'orders' AND data->>'status' = 'pending'
+        AND data->>'pending_expires_at' <= $1`,
+    [now],
+  );
+  const pending = rows.map(({ data }) => data);
+  const expired = [];
+  for (const order of pending) {
+    const updated = await updateWhere(
+      "orders",
+      order.id,
+      { status: "expired", expired_at: now },
+      { status: { eq: "pending" }, pending_expires_at: { lte: now } },
+    );
+    if (!updated) continue;
+    for (const item of order.items || []) {
+      await updateWhere(
+        "products",
+        item.product_id,
+        { reserved_order_id: null, reserved_buyer_id: null, reserved_until: null },
+        { reserved_order_id: { eq: order.id } },
+      );
+    }
+    expired.push(updated);
+  }
+  return expired;
 }
 
 export async function remove(name, id) {

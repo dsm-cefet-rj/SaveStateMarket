@@ -35,7 +35,10 @@ const isSeller = (product, user) =>
 // ficam, com as mensagens, e ganham um retrato do anúncio (product_title, product_price,
 // product_removed). As demais negociações e suas mensagens são apagadas.
 export async function removeProductCascade(productId) {
-  const product = await store.get("products", productId);
+  const claim = await store.claimProductRemoval(productId);
+  if (claim.status === "reserved") fail(409, "Este anúncio está reservado em um checkout pendente.");
+  if (claim.status === "missing") return false;
+  const product = claim.product;
   const offers = await store.find("offers", (o) => sameId(o.product_id, productId));
   const removidas = offers.filter((o) => o.status !== "ACCEPTED").map((o) => String(o.id));
   for (const offer of offers.filter((o) => o.status === "ACCEPTED")) {
@@ -70,7 +73,14 @@ async function productFromBody(body, current = {}) {
   };
 }
 
-router.get("/products", async (req, res) => res.json(applyQuery(await store.list("products"), req.query)));
+router.get("/products", async (req, res) => {
+  await store.expirePendingOrders();
+  const nowMs = Date.now();
+  const available = (await store.list("products")).filter(
+    (product) => !product.removal_pending && !(Date.parse(product.reserved_until || "") > nowMs),
+  );
+  res.json(applyQuery(available, req.query));
+});
 router.get("/products/:id", async (req, res) => res.json(await exigeItem("products", req.params.id, "Anúncio")));
 
 router.post("/products", exigeJwt, async (req, res) => {
@@ -92,7 +102,10 @@ router.patch("/products/:id", exigeJwt, async (req, res) => {
   exigeDono(isSeller(product, req.user), "Apenas o anunciante pode alterar este anúncio.");
   const previousPrice = Number(product.price);
   const body = await productFromBody(parse(S.productUpdateSchema, req.body), product);
-  const updated = exigeGravado(await store.update("products", product.id, { ...body, updated_at: now() }), "Anúncio");
+  const result = await store.updateUnreservedProduct(product.id, { ...body, updated_at: now() });
+  if (result.status === "reserved") fail(409, "Este anúncio está reservado em um checkout pendente.");
+  if (result.status === "missing") fail(404, "Anúncio não encontrado.");
+  const updated = exigeGravado(result.product, "Anúncio");
   if (Number(updated.price) < previousPrice) await triggerAlerts(updated);
   res.json(updated);
 });
@@ -578,10 +591,12 @@ const isOrderParty = (order, user) =>
   sameId(order.buyer_id, user.id) || sellerIdsOf(order).includes(String(user.id));
 
 router.get("/orders", exigeJwt, async (req, res) => {
+  await store.expirePendingOrders();
   res.json(applyQuery(await store.find("orders", (o) => isOrderParty(o, req.user)), req.query));
 });
 
 router.get("/orders/:id", exigeJwt, async (req, res) => {
+  await store.expirePendingOrders();
   const order = await exigeItem("orders", req.params.id, "Pedido");
   exigeDono(isOrderParty(order, req.user));
   res.json(order);
@@ -596,40 +611,48 @@ router.post("/orders", exigeJwt, async (req, res) => {
   }
   const { items } = parse(S.orderCreateSchema, req.body);
 
-  const orderItems = await Promise.all(items.map(async ({ product_id, quantity }) => {
-    const product = await store.get("products", product_id);
-    if (!product) fail(409, "Um dos anúncios do carrinho não está mais disponível.");
-    if (isSeller(product, req.user)) fail(403, "Você não pode comprar o próprio anúncio.");
-    const unit = Number(product.price);
-    return {
-      product_id: product.id,
-      title: product.title,
-      platform: product.platform,
-      image_url: product.image_url,
-      seller_id: product.seller_id,
-      seller_handle: product.seller_handle,
-      quantity,
-      unit_price: unit,
-      subtotal: Number((unit * quantity).toFixed(2)),
-    };
-  }));
-  const total = Number(orderItems.reduce((sum, item) => sum + item.subtotal, 0).toFixed(2));
+  await store.expirePendingOrders();
+  const quantities = new Map(items.map(({ product_id, quantity }) => [product_id, quantity]));
+  const productIds = items.map(({ product_id }) => product_id);
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
   const id = `ORD-${Date.now().toString(36).toUpperCase()}-${store.newId().slice(0, 8)}`;
-
-  const created = await store.insert("orders", {
-    id,
-    items: orderItems,
-    total,
-    payment_method: "PIX",
-    status: "pending",
-    pix_copy_paste: createDemoPixPayload(total, id),
-    buyer_id: req.user.id,
-    buyer_handle: handleOf(req.user),
-    shipping_address: { ...address },
-    delivery_cancellations: [],
-    created_at: now(),
+  const result = await store.insertOrderWithReservations(productIds, expiresAt, (products) => {
+    const orderItems = products.map((product) => {
+      if (isSeller(product, req.user)) fail(403, "Você não pode comprar o próprio anúncio.");
+      const quantity = quantities.get(String(product.id));
+      const unit = Number(product.price);
+      return {
+        product_id: product.id,
+        title: product.title,
+        platform: product.platform,
+        image_url: product.image_url,
+        seller_id: product.seller_id,
+        seller_handle: product.seller_handle,
+        quantity,
+        unit_price: unit,
+        subtotal: Number((unit * quantity).toFixed(2)),
+      };
+    });
+    const total = Number(orderItems.reduce((sum, item) => sum + item.subtotal, 0).toFixed(2));
+    return {
+      id,
+      items: orderItems,
+      total,
+      payment_method: "PIX",
+      status: "pending",
+      pix_copy_paste: createDemoPixPayload(total, id),
+      buyer_id: req.user.id,
+      buyer_handle: handleOf(req.user),
+      shipping_address: { ...address },
+      delivery_cancellations: [],
+      created_at: now(),
+      pending_expires_at: expiresAt,
+    };
   });
-  res.status(201).json(created);
+  if (result.status === "duplicate_product") fail(400, "Remova anúncios duplicados do carrinho.");
+  if (result.status === "missing_product") fail(409, "Um dos anúncios do carrinho não está mais disponível.");
+  if (result.status === "reserved") fail(409, "Um dos anúncios já está reservado em outro checkout.");
+  res.status(201).json(result.order);
 });
 
 // O comprador não pode alterar o status do pagamento. Pedidos pendentes são aprovados

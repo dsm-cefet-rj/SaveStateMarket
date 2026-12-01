@@ -5,6 +5,7 @@ const TABS = [
   { to: "/admin", label: "PAINEL", end: true },
   { to: "/admin/tickets", label: "TICKETS" },
   { to: "/admin/pagamentos", label: "PAGAMENTOS" },
+  { to: "/admin/auditoria", label: "AUDITORIA" },
   { to: "/admin/reembolsos", label: "REEMBOLSOS" },
   { to: "/admin/denuncias", label: "DENÚNCIAS" },
   { to: "/admin/games", label: "JOGOS" },

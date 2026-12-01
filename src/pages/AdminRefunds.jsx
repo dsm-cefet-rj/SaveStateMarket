@@ -2,10 +2,12 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import AdminTabs from "../components/AdminTabs";
+import AdminListFilters from "../components/AdminListFilters";
 import { useAdminRefunds, useConfirmRefundPayment, useReleaseRefund } from "../hooks/useAdmin";
 import { formatBRL } from "../utils/format";
+import { filterAdminRows } from "../utils/adminFilters";
 
-// Fluxo do reembolso: pending (vendedor deve pagar) → paid (aguarda o admin) → released (conta liberada).
+// Fluxo do reembolso: pending (aguarda confirmação) → paid (confirmado pelo admin) → released.
 const STATUS = {
   pending: { label: "[PENDENTE]", style: "border-neon-amber text-neon-amber", order: 1 },
   paid: { label: "[PAGO]", style: "border-neon-cyan text-neon-cyan", order: 0 },
@@ -18,12 +20,18 @@ export default function AdminRefunds() {
   const releaseRefund = useReleaseRefund();
   const confirmRefundPayment = useConfirmRefundPayment();
   const [feedback, setFeedback] = useState({ id: "", type: "", text: "" });
+  const [filters, setFilters] = useState({ query: "", status: "ALL", dateFrom: "", dateTo: "" });
+  const setFilter = (key) => (value) => setFilters((current) => ({ ...current, [key]: value }));
 
   // Só ordenação de exibição: os que dependem do admin aparecem primeiro.
   const sorted = [...refunds].sort(
     (a, b) => (STATUS[a.status]?.order ?? 9) - (STATUS[b.status]?.order ?? 9)
       || String(b.created_at || "").localeCompare(String(a.created_at || "")),
   );
+  const visible = filterAdminRows(sorted, {
+    ...filters,
+    textOf: (refund) => `${refund.id} ${refund.order_id} ${refund.seller_handle} ${refund.buyer_handle} ${(refund.item_titles || []).join(" ")}`,
+  });
 
   const onRelease = async (refund) => {
     setFeedback({ id: refund.id, type: "", text: "" });
@@ -43,19 +51,26 @@ export default function AdminRefunds() {
 
         <p className="text-[10px] text-slate-400 bg-noir-900 border border-slate-800 p-3 leading-relaxed">
           A conta do vendedor só volta a comprar e anunciar depois que você libera o reembolso.
-          Só é possível liberar reembolsos já confirmados (pagos) pelo vendedor.
+          Confirme somente após verificar o pagamento PIX; a liberação também é registrada no histórico administrativo.
         </p>
+
+        <AdminListFilters search={filters.query} status={filters.status}
+          dateFrom={filters.dateFrom} dateTo={filters.dateTo}
+          onSearch={setFilter("query")} onStatus={setFilter("status")}
+          statuses={[{ value: "pending", label: "Aguardando confirmação" }, { value: "paid", label: "Confirmado" }, { value: "released", label: "Liberado" }]}
+          onDateFrom={setFilter("dateFrom")} onDateTo={setFilter("dateTo")} />
+        <p className="text-[10px] text-slate-500">Exibindo {visible.length} de {refunds.length} reembolsos.</p>
 
         {isLoading ? (
           <p className="text-xs text-neon-cyan animate-pulse">CARREGANDO_REEMBOLSOS...</p>
         ) : isError ? (
           <p role="alert" className="text-xs font-bold text-neon-pink">⚠ {error.message}</p>
-        ) : sorted.length === 0 ? (
+        ) : visible.length === 0 ? (
           <p className="text-xs text-slate-500 bg-noir-900/40 border border-dashed border-noir-800 p-4 text-center">
             NENHUM REEMBOLSO REGISTRADO.
           </p>
         ) : (
-          sorted.map((refund) => {
+          visible.map((refund) => {
             const status = STATUS[refund.status] || { label: `[${String(refund.status).toUpperCase()}]`, style: "border-slate-500 text-slate-400" };
             const busy = releaseRefund.isPending && releaseRefund.variables === refund.id;
             const mine = feedback.id === refund.id;

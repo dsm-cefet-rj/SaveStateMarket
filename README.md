@@ -15,7 +15,7 @@ O **SaveState Market** (codinome de interface *NULL//EXCHANGE*) é uma aplicaç�
 - **Catálogo Interativo (Market Feed):** listagem de anúncios com filtros por mídia/plataforma e busca textual.
 - **Publicação de Anúncios (Drop Asset):** escolha do jogo a partir do catálogo, diagnóstico de conservação (caixa, manual, funcionamento) e compressão de imagem no navegador. O anunciante pode editar e excluir os próprios anúncios.
 - **Mesa de Negociação (Negotiation Desk):** propostas e contrapropostas entre comprador e vendedor, com chat por negociação (continua aberto após o aceite para combinar envio e pagamento; somente leitura se a proposta for recusada).
-- **Carrinho e Checkout com PIX:** o servidor calcula os valores e gera um código PIX “copia e cola” usando a chave configurada. Somente o administrador confirma o recebimento antes da aprovação da venda.
+- **Carrinho e Checkout com PIX:** o servidor calcula os valores e reserva atomicamente os anúncios por 15 minutos. Reservas expiradas são liberadas; somente o administrador confirma o recebimento antes da aprovação da venda.
 - **Cancelamento de Entrega e Reembolso:** o vendedor pode cancelar a entrega; um reembolso PIX é gerado e a conta fica bloqueada para novas compras/anúncios até a quitação.
 - **Dossiê do Operador (Perfil & Avaliações):** histórico de pedidos, inventário e reputação calculada a partir das avaliações.
 - **Alertas de Preço por Título:** avisa quando surgir um anúncio do jogo desejado pelo preço-alvo ou menos.
@@ -207,10 +207,12 @@ Rotas marcadas com 🔒 exigem o cabeçalho `Authorization: Bearer <token>`. As 
 | **Tickets** | `POST /tickets` (visitantes também, com `contact_email` obrigatório; o visitante recebe uma única vez `access_code` na resposta `201`; visitante: 5 tickets por IP por hora, depois `429`) · `POST /tickets/consulta` (`{ id, codigo }` → `200` com `id`, `subject`, `category`, `priority`, `status`, `admin_reply`, `replied_at`, `created_at`, `updated_at`; ticket inexistente ou código errado → `404`; 10 tentativas por IP em 15 min, depois `429`) · 🔒 `GET /tickets` · 🔒 `GET/PATCH/DELETE /tickets/:id` |
 | **Notificações** | 🔒 `GET /notifications` · 🔒 `PATCH/DELETE /notifications/:id` |
 | **Alertas de preço** | 🔒 `GET/POST /price_alerts` · 🔒 `PATCH/DELETE /price_alerts/:id` |
-| **Pedidos** | 🔒 `GET/POST /orders` · 🔒 `GET/PATCH /orders/:id` |
+| **Pedidos** | 🔒 `GET/POST /orders` · 🔒 `GET/PATCH /orders/:id`; cada anúncio é reservado por 15 minutos e o prazo expirado libera a reserva |
 | **Reembolsos** | 🔒 `GET/POST /refunds` · 🔒 `PATCH /refunds/:id` (consulta de status; o vendedor não altera o pagamento; a conta continua bloqueada até o administrador confirmar e liberar) |
 | **Denúncias** | 🔒 `POST /reports` (`reason`: `FALSIFICADO`, `GOLPE`, `DESCRICAO_ENGANOSA`, `CONTEUDO_IMPROPRIO` ou `OUTRO`; `403` no próprio anúncio, `409` se já houver denúncia aberta sua para o anúncio). Não há listagem pública. |
-| **Administrador** 🛡️ | 🔒 `GET /admin/tickets` · 🔒 `PATCH /admin/tickets/:id` (`status`, `admin_reply`) · 🔒 `GET /admin/orders` · 🔒 `PATCH /admin/orders/:id/confirmar-pagamento` · 🔒 `GET /admin/refunds` · 🔒 `PATCH /admin/refunds/:id/confirmar-pagamento` · 🔒 `PATCH /admin/refunds/:id/liberar` · 🔒 `GET /admin/reports` · 🔒 `PATCH /admin/reports/:id` (`{ "status": "DISMISSED" }`) · 🔒 `DELETE /admin/products/:id` · 🔒 `GET /admin/usuarios?email=` · 🔒 `POST /admin/usuarios/:id/senha-temporaria` |
+| **Administrador** 🛡️ | 🔒 `GET /admin/tickets` · 🔒 `PATCH /admin/tickets/:id` (`status`, `admin_reply`) · 🔒 `GET /admin/orders` · 🔒 `PATCH /admin/orders/:id/confirmar-pagamento` · 🔒 `GET /admin/refunds` · 🔒 `PATCH /admin/refunds/:id/confirmar-pagamento` · 🔒 `PATCH /admin/refunds/:id/liberar` · 🔒 `GET /admin/reports` · 🔒 `PATCH /admin/reports/:id` (`{ "status": "DISMISSED" }`) · 🔒 `DELETE /admin/products/:id` · 🔒 `GET /admin/audit` (histórico de ações administrativas) · 🔒 `GET /admin/usuarios?email=` · 🔒 `POST /admin/usuarios/:id/senha-temporaria` |
+
+O painel administrativo oferece busca por pedido, comprador e item, filtros de status e intervalo de datas para pagamentos e reembolsos. A aba **AUDITORIA** registra confirmações/liberações de pagamento, atualizações de tickets, redefinições de senha, remoções de anúncios e arquivamento de denúncias. Transições financeiras são condicionais e registradas na mesma transação PostgreSQL, evitando dupla confirmação.
 
 As rotas `/admin/*` exigem um usuário com `role: "admin"`: sem token respondem `401` e, para usuários comuns, `403` ("Acesso restrito ao administrador."). O papel nunca é definido pelo cliente.
 

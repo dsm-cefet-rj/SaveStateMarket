@@ -27,6 +27,7 @@ import AdminReports from "./pages/AdminReports";
 import AdminGames from "./pages/AdminGames";
 import AdminPasswordReset from "./pages/AdminPasswordReset";
 import AdminPayments from "./pages/AdminPayments";
+import AdminAudit from "./pages/AdminAudit";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -74,6 +75,7 @@ export default function App() {
                   <Route path="/admin" element={adminOnly(<AdminPanel />)} />
                   <Route path="/admin/tickets" element={adminOnly(<AdminTickets />)} />
                   <Route path="/admin/pagamentos" element={adminOnly(<AdminPayments />)} />
+                  <Route path="/admin/auditoria" element={adminOnly(<AdminAudit />)} />
                   <Route path="/admin/reembolsos" element={adminOnly(<AdminRefunds />)} />
                   <Route path="/admin/denuncias" element={adminOnly(<AdminReports />)} />
                   <Route path="/admin/games" element={adminOnly(<AdminGames />)} />

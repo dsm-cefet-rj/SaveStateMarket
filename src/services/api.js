@@ -182,6 +182,7 @@ export const adminApi = {
   releaseRefund: (id) => request(`/admin/refunds/${id}/liberar`, { method: "PATCH" }),
   listOrders: () => request("/admin/orders"),
   confirmOrderPayment: (id) => request(`/admin/orders/${q(id)}/confirmar-pagamento`, { method: "PATCH" }),
+  listAudit: () => request("/admin/audit"),
   // A ordem (abertas primeiro) já vem do servidor.
   listReports: () => request("/admin/reports"),
   updateReport: (id, data) => request(`/admin/reports/${id}`, json("PATCH", data)),

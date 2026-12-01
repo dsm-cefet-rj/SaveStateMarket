@@ -224,12 +224,51 @@ test("pedido: servidor calcula total, só o administrador aprova e o anúncio sa
 
   const buyerTry = await call("PATCH", `/admin/orders/${order.body.id}/confirmar-pagamento`, { token: bruno.token });
   assert.equal(buyerTry.status, 403);
-  const approved = await call("PATCH", `/admin/orders/${order.body.id}/confirmar-pagamento`, { token: admin.token });
+  const confirmations = await Promise.all(
+    [0, 1].map(() => call("PATCH", `/admin/orders/${order.body.id}/confirmar-pagamento`, { token: admin.token })),
+  );
+  assert.deepEqual(confirmations.map((response) => response.status).sort(), [200, 409]);
+  const approved = confirmations.find((response) => response.status === 200);
   assert.equal(approved.body.status, "approved");
   assert.equal(await (store.get("products", product.id)), null);
+  const orderAudit = await store.find("admin_audit", (entry) =>
+    entry.action === "ORDER_PAYMENT_CONFIRMED" && entry.entity_id === order.body.id);
+  assert.equal(orderAudit.length, 1);
 
   const again = await call("PATCH", `/admin/orders/${order.body.id}/confirmar-pagamento`, { token: admin.token });
   assert.equal(again.status, 409);
+});
+
+test("pedido: reserva anúncio atomicamente, bloqueia disputa e libera ao expirar", async () => {
+  const listing = await call("POST", "/products", {
+    token: ana.token,
+    body: { game_id: "game-002", price: 135 },
+  });
+  assert.equal(listing.status, 201);
+  const rival = await signup("Rival");
+  const attempts = await Promise.all([
+    call("POST", "/orders", { token: bruno.token, body: { items: [{ product_id: listing.body.id }] } }),
+    call("POST", "/orders", { token: rival.token, body: { items: [{ product_id: listing.body.id }] } }),
+  ]);
+  assert.deepEqual(attempts.map((response) => response.status).sort(), [201, 409]);
+  const winnerIndex = attempts.findIndex((response) => response.status === 201);
+  const order = attempts[winnerIndex].body;
+  const buyerToken = winnerIndex === 0 ? bruno.token : rival.token;
+  assert.ok(Date.parse(order.pending_expires_at) > Date.now());
+  assert.equal((await store.get("products", listing.body.id)).reserved_order_id, order.id);
+  assert.equal((await call("PATCH", `/products/${listing.body.id}`, {
+    token: ana.token,
+    body: { price: 10 },
+  })).status, 409);
+  assert.ok(!(await call("GET", "/products")).body.some((product) => product.id === listing.body.id));
+
+  await store.update("orders", order.id, { pending_expires_at: new Date(Date.now() - 1000).toISOString() });
+  const expired = await call("GET", `/orders/${order.id}`, { token: buyerToken });
+  assert.equal(expired.body.status, "expired");
+  assert.equal((await store.get("products", listing.body.id)).reserved_order_id, null);
+  assert.ok((await call("GET", "/products")).body.some((product) => product.id === listing.body.id));
+  const cannotConfirm = await call("PATCH", `/admin/orders/${order.id}/confirmar-pagamento`, { token: admin.token });
+  assert.equal(cannotConfirm.status, 409);
 });
 
 test("reembolso: só o admin confirma o pagamento e libera a conta", async () => {
@@ -251,9 +290,15 @@ test("reembolso: só o admin confirma o pagamento e libera a conta", async () =>
 
   const sellerTry = await call("PATCH", `/admin/refunds/${refund.body.id}/confirmar-pagamento`, { token: ana.token });
   assert.equal(sellerTry.status, 403);
-  const paid = await call("PATCH", `/admin/refunds/${refund.body.id}/confirmar-pagamento`, { token: admin.token });
-  assert.equal(paid.status, 200);
+  const confirmations = await Promise.all(
+    [0, 1].map(() => call("PATCH", `/admin/refunds/${refund.body.id}/confirmar-pagamento`, { token: admin.token })),
+  );
+  assert.deepEqual(confirmations.map((response) => response.status).sort(), [200, 409]);
+  const paid = confirmations.find((response) => response.status === 200);
   assert.equal(paid.body.status, "paid");
+  const refundAudit = await store.find("admin_audit", (entry) =>
+    entry.action === "REFUND_PAYMENT_CONFIRMED" && entry.entity_id === refund.body.id);
+  assert.equal(refundAudit.length, 1);
   assert.equal((await store.get("profiles", ana.id)).account_status, "refund_pending");
   const aindaBloqueada = await call("POST", "/products", { token: ana.token, body: { game_id: "game-002", price: 10 } });
   assert.equal(aindaBloqueada.status, 403);
@@ -464,6 +509,8 @@ test("admin: cliente não consegue se promover a admin", async () => {
 test("admin: sem token 401; usuário comum 403 em /admin/*", async () => {
   for (const [method, url] of [
     ["GET", "/admin/tickets"],
+    ["GET", "/admin/orders"],
+    ["GET", "/admin/audit"],
     ["PATCH", "/admin/tickets/x"],
     ["GET", "/admin/refunds"],
     ["PATCH", "/admin/refunds/x/liberar"],
