@@ -632,32 +632,12 @@ router.post("/orders", exigeJwt, async (req, res) => {
   res.status(201).json(created);
 });
 
-// Só o comprador aprova (PIX simulado): pending → approved. Ao aprovar, o servidor
-// retira os anúncios do catálogo e avisa os vendedores.
+// O comprador não pode alterar o status do pagamento. Pedidos pendentes são aprovados
+// exclusivamente pela rota administrativa após a confirmação do recebimento PIX.
 router.patch("/orders/:id", exigeJwt, async (req, res) => {
   const order = await exigeItem("orders", req.params.id, "Pedido");
   exigeDono(isOrderParty(order, req.user));
-
-  if (!sameId(order.buyer_id, req.user.id)) {
-    // Vendedor: o cancelamento de entrega é feito por POST /refunds; o pedido não muda aqui.
-    return res.json(order);
-  }
-  const body = parse(S.orderUpdateSchema, req.body);
-  if (body.status !== "approved") return res.json(order);
-  if (order.status !== "pending") fail(409, "Este pedido não está mais aguardando pagamento.");
-
-  const updated = exigeGravado(await store.update("orders", order.id, { status: "approved", approved_at: now() }), "Pedido");
-  for (const item of order.items || []) await removeProductCascade(item.product_id);
-  for (const sellerId of new Set(sellerIdsOf(order))) {
-    const titles = order.items.filter((i) => sameId(i.seller_id, sellerId)).map((i) => i.title);
-    await notify(sellerId, {
-      type: "ORDER",
-      title: "Venda aprovada",
-      body: `${order.buyer_handle} pagou via PIX: ${titles.join(", ")}. Prepare o envio.`,
-      link: "/profile",
-    });
-  }
-  res.json(updated);
+  return res.json(order);
 });
 
 // ---------------------------------------------------------------- Reembolsos (cancelar entrega)
@@ -715,26 +695,8 @@ router.post("/refunds", exigeJwt, async (req, res) => {
 
 router.patch("/refunds/:id", exigeJwt, async (req, res) => {
   const refund = await exigeItem("refunds", req.params.id, "Reembolso");
-  exigeDono(sameId(refund.seller_id, req.user.id), "Apenas o vendedor confirma o pagamento do reembolso.");
-  parse(S.refundUpdateSchema, req.body);
-  if (refund.status !== "pending") fail(409, "Este reembolso já foi pago.");
-
-  // Fluxo pending → paid → released: confirmar o pagamento NÃO desbloqueia a conta;
-  // só o administrador libera (PATCH /admin/refunds/:id/liberar).
-  const updated = exigeGravado(await store.update("refunds", refund.id, { status: "paid", paid_at: now() }), "Reembolso");
-  await notify(refund.buyer_id, {
-    type: "REFUND",
-    title: "Reembolso pago",
-    body: `Você recebeu o reembolso de ${brl(refund.amount)} referente a ${refund.item_titles.join(", ")}.`,
-    link: "/profile",
-  });
-  await notify(refund.seller_id, {
-    type: "REFUND",
-    title: "Pagamento do reembolso registrado",
-    body: `Pagamento de ${brl(refund.amount)} confirmado. Sua conta aguarda a liberação do administrador.`,
-    link: "/profile",
-  });
-  res.json(updated);
+  exigeDono(isRefundParty(refund, req.user), "Este reembolso pertence a outra pessoa.");
+  return res.json(refund);
 });
 
 // ---------------------------------------------------------------- Denúncias de anúncio

@@ -15,7 +15,7 @@ O **SaveState Market** (codinome de interface *NULL//EXCHANGE*) é uma aplicaç�
 - **Catálogo Interativo (Market Feed):** listagem de anúncios com filtros por mídia/plataforma e busca textual.
 - **Publicação de Anúncios (Drop Asset):** escolha do jogo a partir do catálogo, diagnóstico de conservação (caixa, manual, funcionamento) e compressão de imagem no navegador. O anunciante pode editar e excluir os próprios anúncios.
 - **Mesa de Negociação (Negotiation Desk):** propostas e contrapropostas entre comprador e vendedor, com chat por negociação (continua aberto após o aceite para combinar envio e pagamento; somente leitura se a proposta for recusada).
-- **Carrinho e Checkout com PIX simulado:** o servidor calcula os valores e gera um código PIX “copia e cola” de demonstração. Ao aprovar o pagamento, os anúncios saem do catálogo e os vendedores são notificados.
+- **Carrinho e Checkout com PIX:** o servidor calcula os valores e gera um código PIX “copia e cola” usando a chave configurada. Somente o administrador confirma o recebimento antes da aprovação da venda.
 - **Cancelamento de Entrega e Reembolso:** o vendedor pode cancelar a entrega; um reembolso PIX é gerado e a conta fica bloqueada para novas compras/anúncios até a quitação.
 - **Dossiê do Operador (Perfil & Avaliações):** histórico de pedidos, inventário e reputação calculada a partir das avaliações.
 - **Alertas de Preço por Título:** avisa quando surgir um anúncio do jogo desejado pelo preço-alvo ou menos.
@@ -66,7 +66,7 @@ SaveStateMarket/
 │   ├── migrate.js          # Migrações idempotentes dos registros
 │   ├── alerts.js           # Regras dos alertas de preço
 │   ├── notify.js           # Criação de notificações
-│   ├── pix.js              # Gerador de PIX simulado
+│   ├── pix.js              # Gerador de PIX EMV para a chave de recebimento
 │   ├── http.js             # Erros HTTP, filtros de consulta e helpers
 │   └── tests/
 │       └── api.test.mjs    # Testes de integração
@@ -208,13 +208,13 @@ Rotas marcadas com 🔒 exigem o cabeçalho `Authorization: Bearer <token>`. As 
 | **Notificações** | 🔒 `GET /notifications` · 🔒 `PATCH/DELETE /notifications/:id` |
 | **Alertas de preço** | 🔒 `GET/POST /price_alerts` · 🔒 `PATCH/DELETE /price_alerts/:id` |
 | **Pedidos** | 🔒 `GET/POST /orders` · 🔒 `GET/PATCH /orders/:id` |
-| **Reembolsos** | 🔒 `GET/POST /refunds` · 🔒 `PATCH /refunds/:id` (vendedor confirma o pagamento: `pending → paid`; a conta **continua bloqueada** até o admin liberar) |
+| **Reembolsos** | 🔒 `GET/POST /refunds` · 🔒 `PATCH /refunds/:id` (consulta de status; o vendedor não altera o pagamento; a conta continua bloqueada até o administrador confirmar e liberar) |
 | **Denúncias** | 🔒 `POST /reports` (`reason`: `FALSIFICADO`, `GOLPE`, `DESCRICAO_ENGANOSA`, `CONTEUDO_IMPROPRIO` ou `OUTRO`; `403` no próprio anúncio, `409` se já houver denúncia aberta sua para o anúncio). Não há listagem pública. |
-| **Administrador** 🛡️ | 🔒 `GET /admin/tickets` · 🔒 `PATCH /admin/tickets/:id` (`status`, `admin_reply`) · 🔒 `GET /admin/refunds` · 🔒 `PATCH /admin/refunds/:id/liberar` (só `paid` → `released`; senão `409`) · 🔒 `GET /admin/reports` (abertas primeiro) · 🔒 `PATCH /admin/reports/:id` (`{ "status": "DISMISSED" }`) · 🔒 `DELETE /admin/products/:id` (remove o anúncio em cascata e marca as denúncias como `RESOLVED_REMOVED`) · 🔒 `GET /admin/usuarios?email=` (busca exata, sem diferenciar maiúsculas; devolve `[]` ou `[{ id, name, handle, email, role, account_status, created_at }]`; sem `email` → `400`) · 🔒 `POST /admin/usuarios/:id/senha-temporaria` (recuperação de senha via ticket: gera uma senha temporária de 12 caracteres, revoga os tokens do usuário e marca `must_change_password: true`; responde `{ message, temporary_password }` só uma vez; `404` usuário inexistente, `403` se o alvo for admin) |
+| **Administrador** 🛡️ | 🔒 `GET /admin/tickets` · 🔒 `PATCH /admin/tickets/:id` (`status`, `admin_reply`) · 🔒 `GET /admin/orders` · 🔒 `PATCH /admin/orders/:id/confirmar-pagamento` · 🔒 `GET /admin/refunds` · 🔒 `PATCH /admin/refunds/:id/confirmar-pagamento` · 🔒 `PATCH /admin/refunds/:id/liberar` · 🔒 `GET /admin/reports` · 🔒 `PATCH /admin/reports/:id` (`{ "status": "DISMISSED" }`) · 🔒 `DELETE /admin/products/:id` · 🔒 `GET /admin/usuarios?email=` · 🔒 `POST /admin/usuarios/:id/senha-temporaria` |
 
 As rotas `/admin/*` exigem um usuário com `role: "admin"`: sem token respondem `401` e, para usuários comuns, `403` ("Acesso restrito ao administrador."). O papel nunca é definido pelo cliente.
 
-> ⚠️ **Conta de administrador.** Ao subir, a API cria (se ainda não existir nenhum admin) o administrador com login `admin` e senha `admin`. É uma credencial fraca e pública, só para a demonstração acadêmica (decisão ainda pendente com o grupo). A senha pode ser trocada em `PATCH /usuarios/me/senha`.
+> ⚠️ **Conta de administrador.** A API não cria credenciais administrativas padrão. Defina `ADMIN_EMAIL` e `ADMIN_PASSWORD` (mínimo de 12 caracteres) no ambiente antes da inicialização. Sem essas variáveis, perfis administrativos legados são retirados do papel de administrador.
 
 Respostas de erro seguem o padrão `{ "message": "...", "field": "..." }`, com `400` (dados inválidos), `401` (sem token, token inválido ou emitido antes da última troca de senha), `403` (registro de outra pessoa), `404` (não encontrado), `409` (conflito), `413` (corpo grande demais: 100 KB em geral, 2 MB nas rotas com imagem) e `429` (limite de tentativas: login, troca de senha, cadastro, ticket de visitante ou consulta de ticket).
 

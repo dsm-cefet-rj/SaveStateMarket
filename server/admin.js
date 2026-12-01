@@ -16,6 +16,31 @@ router.use("/admin", exigeAdmin);
 
 const TICKET_STATUS_LABEL = { OPEN: "aberto", IN_PROGRESS: "em andamento", CLOSED: "fechado" };
 
+// ---------------------------------------------------------------- Pagamentos de pedidos
+router.get("/admin/orders", async (req, res) => {
+  res.json(applyQuery(await store.list("orders"), req.query));
+});
+
+router.patch("/admin/orders/:id/confirmar-pagamento", async (req, res) => {
+  const order = await exigeItem("orders", req.params.id, "Pedido");
+  if (order.status !== "pending") fail(409, "Este pedido não está aguardando confirmação de pagamento.");
+  const updated = exigeGravado(
+    await store.update("orders", order.id, { status: "approved", approved_at: now(), approved_by: req.user.id }),
+    "Pedido",
+  );
+  for (const item of order.items || []) await removeProductCascade(item.product_id);
+  for (const sellerId of new Set((order.items || []).map((item) => String(item.seller_id)))) {
+    const titles = order.items.filter((item) => sameId(item.seller_id, sellerId)).map((item) => item.title);
+    await notify(sellerId, {
+      type: "ORDER",
+      title: "Pagamento confirmado",
+      body: `${order.buyer_handle} pagou via PIX: ${titles.join(", ")}. Prepare o envio.`,
+      link: "/profile",
+    });
+  }
+  res.json(updated);
+});
+
 // ---------------------------------------------------------------- Tickets
 router.get("/admin/tickets", async (req, res) => {
   // O hash do código de consulta do visitante nunca é exposto, nem ao admin.
@@ -115,10 +140,32 @@ router.get("/admin/refunds", async (req, res) => {
   res.json(applyQuery(await store.list("refunds"), req.query));
 });
 
-// Fluxo pending → paid (vendedor confirma) → released (admin libera a conta).
+router.patch("/admin/refunds/:id/confirmar-pagamento", async (req, res) => {
+  const refund = await exigeItem("refunds", req.params.id, "Reembolso");
+  if (refund.status !== "pending") fail(409, "Este reembolso não está aguardando confirmação de pagamento.");
+  const updated = exigeGravado(
+    await store.update("refunds", refund.id, { status: "paid", paid_at: now(), paid_confirmed_by: req.user.id }),
+    "Reembolso",
+  );
+  await notify(refund.buyer_id, {
+    type: "REFUND",
+    title: "Reembolso confirmado",
+    body: `O pagamento de ${brl(refund.amount)} referente a ${refund.item_titles.join(", ")} foi confirmado pelo administrador.`,
+    link: "/profile",
+  });
+  await notify(refund.seller_id, {
+    type: "REFUND",
+    title: "Pagamento do reembolso confirmado",
+    body: `O pagamento de ${brl(refund.amount)} foi confirmado. Sua conta aguarda a liberação do administrador.`,
+    link: "/profile",
+  });
+  res.json(updated);
+});
+
+// Fluxo pending → paid (administrador confirma) → released (administrador libera a conta).
 router.patch("/admin/refunds/:id/liberar", async (req, res) => {
   const refund = await exigeItem("refunds", req.params.id, "Reembolso");
-  if (refund.status !== "paid") fail(409, "Só é possível liberar reembolsos já confirmados pelo vendedor.");
+  if (refund.status !== "paid") fail(409, "Só é possível liberar reembolsos já confirmados pelo administrador.");
 
   const updated = exigeGravado(
     await store.update("refunds", refund.id, { status: "released", released_at: now(), released_by: req.user.id }),

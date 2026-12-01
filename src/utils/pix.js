@@ -1,3 +1,5 @@
+export const PIX_KEY = "ba88157c-f033-4bdc-ac7e-60acedba7d1a";
+
 const field = (id, value) => {
   const text = String(value);
   return `${id}${String(text.length).padStart(2, "0")}${text}`;
@@ -17,7 +19,7 @@ const crc16 = (value) => {
 
 export function createDemoPixPayload(amount, orderId) {
   const transactionId = String(orderId).replace(/[^A-Z0-9]/gi, "").toUpperCase().slice(0, 25);
-  const merchantAccount = field("00", "br.gov.bcb.pix") + field("01", "checkout@savestatemarket.invalid");
+  const merchantAccount = field("00", "br.gov.bcb.pix") + field("01", PIX_KEY);
   const payload = [
     field("00", "01"),
     field("01", "12"),

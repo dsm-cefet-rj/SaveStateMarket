@@ -178,7 +178,10 @@ export const adminApi = {
   listTickets: () => request(`/admin/tickets?${NEWEST_FIRST}`),
   updateTicket: (id, data) => request(`/admin/tickets/${id}`, json("PATCH", data)),
   listRefunds: () => request("/admin/refunds"),
+  confirmRefundPayment: (id) => request(`/admin/refunds/${q(id)}/confirmar-pagamento`, { method: "PATCH" }),
   releaseRefund: (id) => request(`/admin/refunds/${id}/liberar`, { method: "PATCH" }),
+  listOrders: () => request("/admin/orders"),
+  confirmOrderPayment: (id) => request(`/admin/orders/${q(id)}/confirmar-pagamento`, { method: "PATCH" }),
   // A ordem (abertas primeiro) já vem do servidor.
   listReports: () => request("/admin/reports"),
   updateReport: (id, data) => request(`/admin/reports/${id}`, json("PATCH", data)),

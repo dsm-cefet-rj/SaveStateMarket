@@ -3,39 +3,64 @@
 // - perfis sem account_status ficam "active";
 // - alertas antigos (por anúncio) passam a ser alertas por título;
 // - reembolsos antigos "paid" (que já desbloqueavam a conta) passam a "released";
-// - garante a conta inicial do administrador (garantirAdmin): login "admin" / senha "admin" (demo).
 // Tudo é idempotente: rodar de novo não altera nada.
 import bcrypt from "bcryptjs";
 import * as store from "./store.js";
 import { now } from "./http.js";
+import { createDemoPixPayload } from "./pix.js";
 
-const ADMIN_EMAIL = "admin";
-// Credencial de DEMONSTRAÇÃO (login "admin" / senha "admin"), fraca e pública, só para a
-// apresentação acadêmica. Decisão pendente com o grupo; a senha pode ser trocada depois em
-// PATCH /usuarios/me/senha.
-const ADMIN_SENHA_DEMO = "admin";
-
-// Cria o perfil do administrador (senha "admin") se ainda não houver nenhum com role "admin".
-// Devolve true quando criou/ajustou algo. O cliente nunca define role (só este código).
-// Se já existe admin, não mexe em nada (nem na senha).
+// Provisiona o administrador somente pelas variáveis ADMIN_EMAIL e ADMIN_PASSWORD.
+// Sem elas, nenhum perfil conhecido do código recebe acesso administrativo.
 export async function garantirAdmin() {
   const profiles = await store.list("profiles");
-  if (profiles.some((p) => p.role === "admin")) return false;
-
-  const password_hash = await bcrypt.hash(ADMIN_SENHA_DEMO, 10);
-  // O e-mail "admin" não passa no cadastro (exige formato de e-mail); se existir, é reservado.
-  const reservado = profiles.find((p) => String(p.email).toLowerCase() === ADMIN_EMAIL);
-  if (reservado) {
-    await store.update("profiles", reservado.id, { role: "admin", account_status: "active", password_hash });
-    return true;
+  const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD || "";
+  if (!adminEmail || !adminPassword) {
+    let revoked = false;
+    for (const profile of profiles.filter((p) => p.role === "admin")) {
+      await store.update("profiles", profile.id, { role: "user" });
+      revoked = true;
+    }
+    return revoked;
   }
+  if (adminPassword.length < 12) throw new Error("ADMIN_PASSWORD deve ter pelo menos 12 caracteres.");
+
+  const reservado = profiles.find((p) => String(p.email).toLowerCase() === adminEmail);
+  let changed = false;
+  for (const profile of profiles.filter((p) => p.role === "admin")) {
+    if (!reservado || String(profile.id) !== String(reservado.id)) {
+      await store.update("profiles", profile.id, { role: "user" });
+      changed = true;
+    }
+  }
+
+  if (reservado) {
+    const wasLegacyPassword = await bcrypt.compare("admin", reservado.password_hash || "");
+    const wrongConfiguredPassword = reservado.password_hash
+      ? !(await bcrypt.compare(adminPassword, reservado.password_hash))
+      : true;
+    const needsProvisioning = reservado.role !== "admin" || wasLegacyPassword || wrongConfiguredPassword;
+    if (needsProvisioning) {
+      const password_hash = await bcrypt.hash(adminPassword, 10);
+      await store.update("profiles", reservado.id, {
+        role: "admin",
+        account_status: "active",
+        password_hash,
+        password_changed_at: now(),
+      });
+      return true;
+    }
+    return changed;
+  }
+
+  const password_hash = await bcrypt.hash(adminPassword, 10);
 
   const handleEmUso = (h) => profiles.some((p) => String(p.handle).toLowerCase() === h.toLowerCase());
   const handle = handleEmUso("@admin") ? `@admin_${store.newId().slice(0, 4)}` : "@admin";
   await store.insert("profiles", {
     id: crypto.randomUUID(),
     handle,
-    email: ADMIN_EMAIL,
+    email: adminEmail,
     password_hash,
     shipping_address: null,
     role: "admin",
@@ -54,6 +79,21 @@ const isBcrypt = (value) => /^\$2[aby]\$\d{2}\$/.test(String(value || ""));
 
 export async function migrate() {
   let changed = 0;
+
+  for (const order of await store.list("orders")) {
+    const pix_copy_paste = createDemoPixPayload(order.total, order.id);
+    if (order.pix_copy_paste !== pix_copy_paste) {
+      await store.update("orders", order.id, { pix_copy_paste });
+      changed += 1;
+    }
+  }
+  for (const refund of await store.list("refunds")) {
+    const pix_copy_paste = createDemoPixPayload(refund.amount, refund.id);
+    if (refund.pix_copy_paste !== pix_copy_paste) {
+      await store.update("refunds", refund.id, { pix_copy_paste });
+      changed += 1;
+    }
+  }
 
   for (const profile of await store.list("profiles")) {
     const patch = {};

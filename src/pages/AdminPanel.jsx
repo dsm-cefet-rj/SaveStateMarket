@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import AdminTabs from "../components/AdminTabs";
 import ChangePasswordForm from "../components/ChangePasswordForm";
-import { useAdminReports, useAdminRefunds, useAdminTickets } from "../hooks/useAdmin";
+import { useAdminOrders, useAdminReports, useAdminRefunds, useAdminTickets } from "../hooks/useAdmin";
 
 // Resumo do que está esperando o administrador em cada fila.
 function QueueCard({ to, title, query, countOf, hint, accent }) {
@@ -28,6 +28,7 @@ export default function AdminPanel() {
   const tickets = useAdminTickets();
   const refunds = useAdminRefunds();
   const reports = useAdminReports();
+  const orders = useAdminOrders();
 
   return (
     <div className="min-h-screen pb-nav text-slate-100 bg-noir-950 font-code">
@@ -40,6 +41,11 @@ export default function AdminPanel() {
           hint="Tickets abertos ou em análise aguardando resposta."
           accent={{ border: "border-neon-cyan/60", text: "text-neon-cyan" }} />
 
+        <QueueCard to="/admin/pagamentos" title="// PAGAMENTOS PIX" query={orders}
+          countOf={(list) => list.filter((o) => o.status === "pending").length}
+          hint="Pedidos aguardando confirmação do recebimento PIX."
+          accent={{ border: "border-neon-mint/60", text: "text-neon-mint" }} />
+
         <QueueCard to="/admin/reembolsos" title="// REEMBOLSOS PIX" query={refunds}
           countOf={(list) => list.filter((r) => r.status === "paid").length}
           hint="Reembolsos pagos pelo vendedor aguardando liberação da conta."
@@ -50,7 +56,7 @@ export default function AdminPanel() {
           hint="Denúncias abertas aguardando análise."
           accent={{ border: "border-neon-pink/60", text: "text-neon-pink" }} />
 
-        {/* A conta inicial do admin é de demonstração: troque a senha padrão por aqui. */}
+        {/* Senha criada pelo administrador: o uso é revogado em qualquer troca de senha anterior. */}
         <ChangePasswordForm idPrefix="admin-pwd" />
       </main>
     </div>

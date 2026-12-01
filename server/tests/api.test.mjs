@@ -13,6 +13,8 @@ process.env.DB_SCHEMA = `savestate_test_api_${process.pid}`;
 process.env.NODE_ENV = "test";
 process.env.DB_PATH = path.join(tmp, "db.json");
 process.env.SEGREDO = "segredo-de-teste-com-pelo-menos-32-caracteres";
+process.env.ADMIN_EMAIL = "admin";
+process.env.ADMIN_PASSWORD = "senha-administrador-forte";
 
 const store = await import("../store.js");
 const { createApp } = await import("../app.js");
@@ -74,7 +76,7 @@ before(async () => {
   base = `http://localhost:${server.address().port}`;
   ana = await signup("Ana");
   bruno = await signup("Bruno");
-  const adminLogin = await call("POST", "/login", { body: { email: "admin", password: "admin" } });
+  const adminLogin = await call("POST", "/login", { body: { email: "admin", password: "senha-administrador-forte" } });
   admin = { token: adminLogin.body.token };
 });
 
@@ -210,7 +212,7 @@ test("alerta por título: GTA VI até R$ 200 dispara com anúncio de 'G.T.A. VI'
   assert.ok(notes.body.some((n) => n.type === "PRICE_ALERT"));
 });
 
-test("pedido: servidor calcula total, só o comprador aprova e o anúncio sai do catálogo", async () => {
+test("pedido: servidor calcula total, só o administrador aprova e o anúncio sai do catálogo", async () => {
   const product = (await store.list("products")).find((p) => p.title === "GTA VI" && p.price === 250);
   const order = await call("POST", "/orders", {
     token: bruno.token,
@@ -220,17 +222,17 @@ test("pedido: servidor calcula total, só o comprador aprova e o anúncio sai do
   assert.equal(order.body.total, 250);
   assert.equal(order.body.buyer_id, bruno.id);
 
-  const sellerTry = await call("PATCH", `/orders/${order.body.id}`, { token: ana.token, body: { status: "approved" } });
-  assert.equal(sellerTry.body.status, "pending");
-  const approved = await call("PATCH", `/orders/${order.body.id}`, { token: bruno.token, body: { status: "approved" } });
+  const buyerTry = await call("PATCH", `/admin/orders/${order.body.id}/confirmar-pagamento`, { token: bruno.token });
+  assert.equal(buyerTry.status, 403);
+  const approved = await call("PATCH", `/admin/orders/${order.body.id}/confirmar-pagamento`, { token: admin.token });
   assert.equal(approved.body.status, "approved");
   assert.equal(await (store.get("products", product.id)), null);
 
-  const again = await call("PATCH", `/orders/${order.body.id}`, { token: bruno.token, body: { status: "approved" } });
+  const again = await call("PATCH", `/admin/orders/${order.body.id}/confirmar-pagamento`, { token: admin.token });
   assert.equal(again.status, 409);
 });
 
-test("reembolso: vendedor confirma o pagamento, mas só o admin libera a conta", async () => {
+test("reembolso: só o admin confirma o pagamento e libera a conta", async () => {
   const order = (await store.list("orders"))[0];
   const refund = await call("POST", "/refunds", { token: ana.token, body: { order_id: order.id, amount: 1 } });
   assert.equal(refund.status, 201);
@@ -245,9 +247,11 @@ test("reembolso: vendedor confirma o pagamento, mas só o admin libera a conta",
   // Admin não libera reembolso ainda pendente.
   const cedo = await call("PATCH", `/admin/refunds/${refund.body.id}/liberar`, { token: admin.token });
   assert.equal(cedo.status, 409);
-  assert.equal(cedo.body.message, "Só é possível liberar reembolsos já confirmados pelo vendedor.");
+  assert.equal(cedo.body.message, "Só é possível liberar reembolsos já confirmados pelo administrador.");
 
-  const paid = await call("PATCH", `/refunds/${refund.body.id}`, { token: ana.token, body: { status: "paid" } });
+  const sellerTry = await call("PATCH", `/admin/refunds/${refund.body.id}/confirmar-pagamento`, { token: ana.token });
+  assert.equal(sellerTry.status, 403);
+  const paid = await call("PATCH", `/admin/refunds/${refund.body.id}/confirmar-pagamento`, { token: admin.token });
   assert.equal(paid.status, 200);
   assert.equal(paid.body.status, "paid");
   assert.equal((await store.get("profiles", ana.id)).account_status, "refund_pending");
@@ -322,7 +326,7 @@ test("avaliação: sem transação responde 403; com pedido aprovado responde 20
   });
   assert.equal(pendente.status, 403);
 
-  await call("PATCH", `/orders/${order.body.id}`, { token: carla.token, body: { status: "approved" } });
+  await call("PATCH", `/admin/orders/${order.body.id}/confirmar-pagamento`, { token: admin.token });
   const compradora = await call("POST", "/profile_reviews", {
     token: carla.token,
     body: { profile_id: davi.id, rating: 5, comment: "Entrega perfeita." },
@@ -431,7 +435,7 @@ test("SEGREDO ausente, de exemplo ou curto é recusado", async () => {
 
 // ---------------------------------------------------------------- Admin, denúncias e #17
 
-test("admin: entra com admin/admin; role vem no /usuarios/me e some do perfil público", async () => {
+test("admin: entra com credencial provisionada por ambiente; role vem no /usuarios/me e some do perfil público", async () => {
   assert.ok(admin.token);
   const me = await call("GET", "/usuarios/me", { token: admin.token });
   assert.equal(me.body.role, "admin");
@@ -694,7 +698,7 @@ test("#21: o admin também troca a própria senha", async () => {
   try {
     const ok = await call("PATCH", "/usuarios/me/senha", {
       token: admin.token,
-      body: { current_password: "admin", new_password: "admin-nova-123" },
+      body: { current_password: "senha-administrador-forte", new_password: "admin-nova-123" },
     });
     assert.equal(ok.status, 200);
     const login = await call("POST", "/login", { body: { email: "admin", password: "admin-nova-123" } });
@@ -702,10 +706,10 @@ test("#21: o admin também troca a própria senha", async () => {
     // Volta a senha para não afetar outros cenários.
     const volta = await call("PATCH", "/usuarios/me/senha", {
       token: login.body.token,
-      body: { current_password: "admin-nova-123", new_password: "admin-demo-1" },
+      body: { current_password: "admin-nova-123", new_password: "senha-administrador-forte" },
     });
     assert.equal(volta.status, 200);
-    admin.token = (await call("POST", "/login", { body: { email: "admin", password: "admin-demo-1" } })).body.token;
+    admin.token = (await call("POST", "/login", { body: { email: "admin", password: "senha-administrador-forte" } })).body.token;
     assert.ok(admin.token);
   } finally {
     resetLoginLimiter();
@@ -809,7 +813,7 @@ test("#18: venda aprovada preserva a negociação ACCEPTED e o chat; as outras s
 
   const order = await call("POST", "/orders", { token: comprador.token, body: { items: [{ product_id: prod.body.id, quantity: 1 }] } });
   assert.equal(order.status, 201);
-  const aprovado = await call("PATCH", `/orders/${order.body.id}`, { token: comprador.token, body: { status: "approved" } });
+  const aprovado = await call("PATCH", `/admin/orders/${order.body.id}/confirmar-pagamento`, { token: admin.token });
   assert.equal(aprovado.body.status, "approved");
   assert.equal(await (store.get("products", prod.body.id)), null);
 
@@ -937,7 +941,7 @@ test("#40: corrida de avaliações dá 201 e 409; só uma é gravada e a reputa�
   const comp = await signup("Comp40");
   const prod = await call("POST", "/products", { token: vend.token, body: { game_id: "game-002", price: 90 } });
   const order = await call("POST", "/orders", { token: comp.token, body: { items: [{ product_id: prod.body.id, quantity: 1 }] } });
-  await call("PATCH", `/orders/${order.body.id}`, { token: comp.token, body: { status: "approved" } });
+  await call("PATCH", `/admin/orders/${order.body.id}/confirmar-pagamento`, { token: admin.token });
 
   const respostas = await Promise.all(
     [5, 1].map((rating) =>

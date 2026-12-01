@@ -29,7 +29,6 @@ export default function Checkout() {
   const [orderStatus, setOrderStatus] = useState("pending");
   const [paymentApproved, setPaymentApproved] = useState(false);
   const [isCreatingOrder, setIsCreatingOrder] = useState(false);
-  const [isSimulatingApproval, setIsSimulatingApproval] = useState(false);
   const [isCodeCopied, setIsCodeCopied] = useState(false);
   const [actionError, setActionError] = useState("");
   const [pollingError, setPollingError] = useState("");
@@ -119,19 +118,6 @@ export default function Checkout() {
     }
   };
 
-  const handleSimulateApproval = async () => {
-    setActionError("");
-    setIsSimulatingApproval(true);
-    try {
-      await ordersApi.update(order.id, { status: "approved" });
-    } catch (error) {
-      setActionError(error.message || "Não foi possível simular a aprovação.");
-      notify.error(error.message || "Não foi possível simular a aprovação.");
-    } finally {
-      setIsSimulatingApproval(false);
-    }
-  };
-
   if (user && !isProfileSynced) {
     return (
       <div className="min-h-screen flex items-center justify-center p-8 text-xs text-neon-cyan animate-pulse">
@@ -201,7 +187,7 @@ export default function Checkout() {
                 <QRCodeSVG value={order.pix_copy_paste} size={220} level="M" includeMargin />
               </div>
               <p className="text-center text-[10px] leading-relaxed text-neon-amber">
-                PIX SIMULADO // este código é fictício e não pode receber pagamentos reais.
+                Pague usando a chave PIX exibida no aplicativo do banco.
               </p>
             </div>
 
@@ -217,13 +203,8 @@ export default function Checkout() {
 
             <div className="border border-slate-700 bg-noir-950 p-3 text-center space-y-2">
               <p className="text-[10px] text-slate-300">STATUS DO PEDIDO: <span className="font-bold text-neon-amber">{orderStatus.toUpperCase()}</span></p>
-              <p className="text-[10px] text-slate-500">Verificando o servidor a cada 3 segundos...</p>
+              <p className="text-[10px] text-slate-500">Aguardando confirmação do administrador. Verificação a cada 3 segundos...</p>
               {pollingError && <p role="alert" className="text-[10px] text-neon-pink">{pollingError}</p>}
-              <button type="button" onClick={handleSimulateApproval}
-                disabled={isSimulatingApproval || orderStatus !== "pending"}
-                className="w-full py-2 bg-neon-mint text-noir-950 text-xs font-black disabled:opacity-50">
-                {isSimulatingApproval ? "ENVIANDO APROVAÇÃO..." : "Simular Aprovação do PIX"}
-              </button>
             </div>
             {actionError && <p role="alert" className="text-xs font-bold text-neon-pink">⚠ {actionError}</p>}
           </section>

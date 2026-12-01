@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import AdminTabs from "../components/AdminTabs";
-import { useAdminRefunds, useReleaseRefund } from "../hooks/useAdmin";
+import { useAdminRefunds, useConfirmRefundPayment, useReleaseRefund } from "../hooks/useAdmin";
 import { formatBRL } from "../utils/format";
 
 // Fluxo do reembolso: pending (vendedor deve pagar) → paid (aguarda o admin) → released (conta liberada).
@@ -16,6 +16,7 @@ const when = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: 
 export default function AdminRefunds() {
   const { data: refunds = [], isLoading, isError, error } = useAdminRefunds();
   const releaseRefund = useReleaseRefund();
+  const confirmRefundPayment = useConfirmRefundPayment();
   const [feedback, setFeedback] = useState({ id: "", type: "", text: "" });
 
   // Só ordenação de exibição: os que dependem do admin aparecem primeiro.
@@ -85,7 +86,12 @@ export default function AdminRefunds() {
                 </div>
 
                 {refund.status === "pending" && (
-                  <p className="text-[10px] text-neon-amber">Aguardando confirmação do vendedor.</p>
+                  <button type="button"
+                    onClick={() => confirmRefundPayment.mutateAsync(refund.id).catch((err) => setFeedback({ id: refund.id, type: "error", text: err.message }))}
+                    disabled={confirmRefundPayment.isPending}
+                    className="w-full py-2.5 border border-neon-cyan text-neon-cyan font-black chamfer-tag text-[10px] tracking-wider disabled:opacity-30">
+                    CONFIRMAR RECEBIMENTO PIX
+                  </button>
                 )}
                 {refund.status !== "released" && (
                   <button type="button" onClick={() => onRelease(refund)} disabled={refund.status !== "paid" || busy}

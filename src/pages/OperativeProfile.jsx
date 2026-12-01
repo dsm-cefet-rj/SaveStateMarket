@@ -274,26 +274,6 @@ export default function OperativeProfile() {
     }
   };
 
-  const simulateRefundPayment = async (refund) => {
-    setRefundError("");
-    setRefundActionId(refund.id);
-    try {
-      await refundsApi.update(refund.id, { status: "paid", paid_at: new Date().toISOString() });
-      await queryClient.invalidateQueries({ queryKey: ["refunds"] });
-      const currentRefunds = await refundsApi.list();
-      const hasPendingRefund = currentRefunds.some(
-        (entry) => String(entry.seller_id) === String(user.id) && entry.status === "pending",
-      );
-      if (!hasPendingRefund) {
-        login(await profilesApi.update(user.id, { account_status: "active" }));
-      }
-    } catch (error) {
-      setRefundError(error.message || "Não foi possível confirmar o pagamento do reembolso.");
-    } finally {
-      setRefundActionId("");
-    }
-  };
-
   return (
     <div className="min-h-screen pb-nav text-slate-200">
       <Header
@@ -566,11 +546,7 @@ export default function OperativeProfile() {
                           <textarea readOnly value={refund.pix_copy_paste} rows={3}
                             aria-label="PIX Copia e Cola do reembolso"
                             className="w-full resize-none break-all bg-noir-950 border border-slate-700 p-2 text-[9px] text-slate-300" />
-                          <p className="text-[9px] text-neon-amber">PIX de reembolso simulado. Nenhuma transferência real será feita.</p>
-                          <button type="button" onClick={() => simulateRefundPayment(refund)} disabled={refundActionId === refund.id || refundActionId === order.id}
-                            className="w-full py-2 bg-neon-amber text-noir-950 text-[10px] font-black disabled:opacity-50">
-                            {refundActionId === refund.id ? "PROCESSANDO..." : "SIMULAR PAGAMENTO DO REEMBOLSO"}
-                          </button>
+                          <p className="text-[9px] text-neon-amber">Aguardando a confirmação do administrador após o pagamento PIX.</p>
                         </>
                       )}
                     </div>

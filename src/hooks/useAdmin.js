@@ -7,6 +7,7 @@ export const adminKeys = {
   all: ["admin"],
   tickets: ["admin", "tickets"],
   refunds: ["admin", "refunds"],
+  orders: ["admin", "orders"],
   reports: ["admin", "reports"],
   users: (email) => ["admin", "users", String(email || "").trim().toLowerCase()],
 };
@@ -33,6 +34,16 @@ export const useAdminRefunds = () =>
 // O servidor reativa a conta do vendedor quando não sobra reembolso em aberto.
 export const useReleaseRefund = () =>
   useAdminMutation(adminApi.releaseRefund, [adminKeys.refunds, ["refunds"], ["profiles"]]);
+
+export const useConfirmRefundPayment = () =>
+  useAdminMutation(adminApi.confirmRefundPayment, [adminKeys.refunds, ["refunds"], ["profiles"]]);
+
+// ---- Pagamentos de pedidos (PIX) ----
+export const useAdminOrders = () =>
+  useQuery({ queryKey: adminKeys.orders, queryFn: adminApi.listOrders });
+
+export const useConfirmOrderPayment = () =>
+  useAdminMutation(adminApi.confirmOrderPayment, [adminKeys.orders, ["orders"], ["products"]]);
 
 // ---- Denúncias (UC15/UC16) ----
 export const useAdminReports = () =>
