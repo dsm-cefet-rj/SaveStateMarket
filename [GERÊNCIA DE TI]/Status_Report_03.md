@@ -78,19 +78,19 @@ O fluxo completo de ponta a ponta (cadastro com endereço validado → publicaç
 | **Orçamento no Término** | $BAC$ | R$ 24.500,00 | Custo total planejado de esforço (490h × R$ 50,00/h). |
 | **Valor Planejado** | $PV$ | R$ 24.500,00 | Esforço previsto para as 14 semanas letivas (490h × R$ 50,00/h). |
 | **Valor Agregado** | $EV$ | R$ 24.500,00 | 100% das entregas do MVP concluídas, testadas e homologadas. |
-| **Custo Real Acumulado** | $AC$ | R$ 18.325,00* | Esforço total incorrido ao longo do projeto (366,5h × R$ 50,00/h). |
-| **Variação de Custo** | $CV$ | **+R$ 6.175,00** | $EV - AC > 0$ (Economia de 25,2% sobre o orçamento total previsto). |
+| **Custo Real Acumulado** | $AC$ | R$ 18.375,00* | Esforço total incorrido ao longo do projeto (367,5h × R$ 50,00/h). |
+| **Variação de Custo** | $CV$ | **+R$ 6.125,00** | $EV - AC > 0$ (Economia de 25,0% sobre o orçamento total previsto). |
 | **Variação de Prazo** | $SV$ | **R$ 0,00** | $EV - PV = 0$ (Cronograma rigorosamente em dia na data de corte). |
-| **Índice de Custo** | $CPI$ | **1,34** | $EV / AC$ (Para cada R$ 1,00 investido, foram gerados R$ 1,34 em valor). |
+| **Índice de Custo** | $CPI$ | **1,33** | $EV / AC$ (Para cada R$ 1,00 investido, foram gerados R$ 1,33 em valor). |
 | **Índice de Prazo** | $SPI$ | **1,00** | $EV / PV$ (Eficiência de cronograma perfeita de 100%). |
-| **Estimativa no Término** | $EAC$ | **R$ 18.325,00** | Custo total previsto com base no desempenho mantido ($BAC / CPI$). |
-| **Variação no Término** | $VAC$ | **+R$ 6.175,00** | $BAC - EAC$ (Saldo orçamentário positivo ao final da execução). |
+| **Estimativa no Término** | $EAC$ | **R$ 18.375,00** | Custo total previsto com base no desempenho mantido ($BAC / CPI$). |
+| **Variação no Término** | $VAC$ | **+R$ 6.125,00** | $BAC - EAC$ (Saldo orçamentário positivo ao final da execução). |
 
-*\*Nota: Considerando a perspectiva de esforço estritamente alocado pós-M1 e reconstituído (246,5h), o custo real acumulado fica em R$ 12.325,00, gerando um $CPI \approx 1,99$ e economia de R$ 12.175,00. Em ambos os métodos de apuração, o projeto apresenta superávit e alta eficiência orçamentária.*
+*\*Nota: Considerando a perspectiva de esforço estritamente alocado pós-M1 e reconstituído (247,5h), o custo real acumulado fica em R$ 12.375,00, gerando um $CPI \approx 1,98$ e economia de R$ 12.125,00. Em ambos os métodos de apuração, o projeto apresenta superávit e alta eficiência orçamentária.*
 
 ### 3.2 Análise Interpretativa do EVA
 - **Cumprimento Integral do Cronograma ($SPI = 1,00$):** Todas as entregas previstas na EAP para os Marcos 1 e 2 foram finalizadas dentro do prazo letivo, eliminando qualquer atraso identificado no Marco 1.
-- **Superávit Orçamentário ($CPI \ge 1,34$):** O auxílio de inteligência artificial generativa na geração e refatoração de código, combinado com canais de comunicação ágil (WhatsApp) e maratonas síncronas de trabalho, reduziu a carga horária operacional necessária sem comprometer a qualidade do produto.
+- **Superávit Orçamentário ($CPI \ge 1,33$):** O auxílio de inteligência artificial generativa na geração e refatoração de código, combinado com canais de comunicação ágil (WhatsApp) e maratonas síncronas de trabalho, reduziu a carga horária operacional necessária sem comprometer a qualidade do produto.
 
 ---
 
@@ -100,17 +100,17 @@ O fluxo completo de ponta a ponta (cadastro com endereço validado → publicaç
 |---|---|---|:---:|:---:|
 | **Matheus Dinis Francellino** | Dev / PSW | Área admin (8h), Segurança/Testes (6h), Layout desktop (4h), Busca/Filtros (3h), Toasts (2h), Concorrência PostgreSQL (4h), Endereço/ViaCEP (3h), Moeda BRL (2h), Minhas compras (2h) | 34,0h | R$ 1.700,00 |
 | **Bernardo Dias Borio (Bygarde)** | Dev / PSW | Desenvolvimento de `server/catalog.js`, `catalog.test.mjs`, tela `AdminGames.jsx` e testes do catálogo (Commit `6166ec8`) | 3,0h | R$ 150,00 |
-| **Luciano Cunha Damaso Mello** | Dev / PSW | Migração da persistência para PostgreSQL (`server/store.js`, `migrate.js`, pooling, schemas) | 8,0h* | R$ 400,00 |
+| **Luciano Cunha Damaso Mello** | Dev / PSW | Modelagem relacional, migração PostgreSQL (`6bd70e6`) e variáveis seguras (`ef91041`) | 8,0h | R$ 400,00 |
 | **Gustavo Andrade de Souza** | GP / GPTI | Reunião síncrona (16/11), elaboração dos Status Reports 2 e 3 e Relatório M2 | 7,0h | R$ 350,00 |
 | **Letícia Mendonça dos Santos** | Gerência / GPTI | Reunião síncrona (16/11), conferência da EAP e preparação da documentação final | 7,0h | R$ 350,00 |
 | **Maria Clara Mousinho de Salles** | Gerência / GPTI | Reunião síncrona (16/11), validação dos critérios de aceite finais do MVP | 7,0h | R$ 350,00 |
 | **Rafael Barrionuevo de Souza** | Gerência / GPTI | Reunião síncrona (16/11), acompanhamento dos testes de segurança e mitigação de riscos | 7,0h | R$ 350,00 |
 | **Subtotal Período S13–S14** | **7 integrantes** | — | **73,0h** | **R$ 3.650,00** |
 | **Acumulado M1 (S1–S10)** | **7 integrantes** | — | **204,0h** | **R$ 10.200,00** |
-| **Acumulado SR2 (S11–S12)** | **7 integrantes** | — | **89,5h** | **R$ 4.475,00** |
-| **TOTAL ACUMULADO GERAL** | **7 integrantes** | **Semanas S1 a S14** | **366,5h** | **R$ 18.325,00** |
+| **Acumulado SR2 (S11–S12)** | **7 integrantes** | — | **90,5h** | **R$ 4.525,00** |
+| **TOTAL ACUMULADO GERAL** | **7 integrantes** | **Semanas S1 a S14** | **367,5h** | **R$ 18.375,00** |
 
-*\*Nota: Horas de Luciano Damaso registradas provisoriamente com base na entrega do commit `6bd70e6`, sujeitas a ajuste fino após envio do log nominal pelo desenvolvedor.*
+*\*Nota: Horas de Luciano Damaso consolidadas oficialmente (sessões de 03/11: 2h e 10/11: 5h + 1h pós-commit para homologação e variáveis seguras).*
 
 ---
 
@@ -131,7 +131,7 @@ O fluxo completo de ponta a ponta (cadastro com endereço validado → publicaç
 
 ## 6. Próximos Passos e Transição para o Status Report 04
 
-1. Receber os apontamentos nominais definitivos de Luciano Damaso para ajuste fino na Seção 4;
+1. Consolidação final dos apontamentos nominais de toda a equipe (PSW e GPTI) concluída com sucesso;
 2. Disponibilizar a base de código estável no branch `main` para homologação final do patrocinador e professor;
 3. Emitir o **Status Report 04 na data final do projeto**, consolidando a atualização de encerramento do Status Report 03 com as lições aprendidas, balanço orçamentário definitivo e termo formal de encerramento do projeto.
 

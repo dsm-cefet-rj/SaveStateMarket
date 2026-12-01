@@ -72,15 +72,15 @@ A equipe recuperou com vigor o alinhamento com a Linha de Base do MVP durante as
 | **Orçamento no Término** | $BAC$ | R$ 24.500,00 | Custo total planejado de esforço (490h × R$ 50,00/h). |
 | **Valor Planejado** | $PV$ | R$ 21.000,00 | Esforço previsto para as 12 semanas acumuladas (420h × R$ 50,00/h). |
 | **Valor Agregado** | $EV$ | R$ 19.000,00 | Valor das entregas fisicamente concluídas (~90% do escopo do MVP consolidado). |
-| **Custo Real Acumulado** | $AC$ | R$ 14.675,00 | Esforço real total despendido (293,5h acumuladas × R$ 50,00/h). |
-| **Variação de Custo** | $CV$ | **+R$ 4.325,00** | $EV - AC > 0$ (Economia expressiva de esforço decorrente de produtividade com IA). |
+| **Custo Real Acumulado** | $AC$ | R$ 14.725,00 | Esforço real total despendido (294,5h acumuladas × R$ 50,00/h). |
+| **Variação de Custo** | $CV$ | **+R$ 4.275,00** | $EV - AC > 0$ (Economia expressiva de esforço decorrente de produtividade com IA). |
 | **Variação de Prazo** | $SV$ | **-R$ 2.000,00** | $EV - PV$ (Desvio de prazo reduzido em mais de 67% em relação ao Marco 1). |
 | **Índice de Custo** | $CPI$ | **1,29** | $EV / AC$ (Para cada R$ 1,00 gasto, foram gerados R$ 1,29 de valor agregado). |
 | **Índice de Prazo** | $SPI$ | **0,90** | $EV / PV$ (Forte recuperação de cronograma, saindo de 0,65 em M1 para 0,90). |
 
 ### 3.2 Análise Interpretativa do EVA
 - **Recuperação de Cronograma ($SPI = 0,90$):** O esforço concentrado em maratonas de desenvolvimento (dias 28, 30 e 31/10 e 02/11) permitiu eliminar os atrasos da AV1 e antecipar entregas críticas do Marco 2 (API Express, Checkout e Autenticação JWT).
-- **Eficiência Orçamentária ($CPI = 1,29$):** O projeto mantém folga orçamentária consistente ($CV = +\text{R\$ } 4.325,00$). A cooperação técnica via pair programming e o uso de IA permitiram entregar funcionalidades complexas com menos horas do que a estimativa tradicional.
+- **Eficiência Orçamentária ($CPI = 1,29$):** O projeto mantém folga orçamentária consistente ($CV = +\text{R\$ } 4.275,00$). A cooperação técnica via pair programming e o uso de IA permitiram entregar funcionalidades complexas com menos horas do que a estimativa tradicional.
 
 ---
 
@@ -90,16 +90,16 @@ A equipe recuperou com vigor o alinhamento com a Linha de Base do MVP durante as
 |---|---|---|:---:|:---:|
 | **Matheus Dinis Francellino** | Dev / PSW | Formulários Zod (5h), TanStack Query (7h), Notificações/Alertas (6h), API Express JWT (10h), README (1h) | 29,0h | R$ 1.450,00 |
 | **Bernardo Dias Borio (Bygarde)** | Dev / PSW | Pair programming em catálogo/benchmark (5,5h), Implementação CheapShark + câmbio + `PriceBenchmark` (3h) | 8,5h | R$ 425,00 |
-| **Luciano Cunha Damaso Mello** | Dev / PSW | Desenvolvimento do Checkout com PIX, carrinho e endereço de entrega (`d43fc9c`) | 8,0h* | R$ 400,00 |
+| **Luciano Cunha Damaso Mello** | Dev / PSW | Checkout com PIX, carrinho (`d43fc9c`) e melhorias no fluxo de endereço (`6c3b767`) | 9,0h | R$ 450,00 |
 | **Gustavo Andrade de Souza** | GP / GPTI | Maratona de artefatos pós-AV1 (27/10), alinhamento ágil e acompanhamento das pendências | 11,0h | R$ 550,00 |
 | **Letícia Mendonça dos Santos** | Gerência / GPTI | Revisão de escopo dos 6 artefatos, alinhamento com a PSW e controle Pipefy | 11,0h | R$ 550,00 |
 | **Maria Clara Mousinho de Salles** | Gerência / GPTI | Validação dos critérios de aceite das issues ISS-01 a ISS-06 | 11,0h | R$ 550,00 |
 | **Rafael Barrionuevo de Souza** | Gerência / GPTI | Monitoramento de riscos de integração externa e planejamento de testes da API | 11,0h | R$ 550,00 |
-| **Subtotal Período S11–S12** | **7 integrantes** | — | **89,5h** | **R$ 4.475,00** |
+| **Subtotal Período S11–S12** | **7 integrantes** | — | **90,5h** | **R$ 4.525,00** |
 | **Acumulado M1 (S1–S10)** | **7 integrantes** | — | **204,0h** | **R$ 10.200,00** |
-| **TOTAL ACUMULADO (AC)** | **7 integrantes** | **Semanas S1 a S12** | **293,5h** | **R$ 14.675,00** |
+| **TOTAL ACUMULADO (AC)** | **7 integrantes** | **Semanas S1 a S12** | **294,5h** | **R$ 14.725,00** |
 
-*\*Nota: Horas de Luciano Damaso registradas em caráter provisório com base nas entregas técnicas comprovadas do commit `d43fc9c`.*
+*\*Nota: Horas de Luciano Damaso consolidadas com base no apontamento nominal oficial (sessões de 27/10: 3h, 31/10: 2h e 02/11: 4h).*
 
 ---
 

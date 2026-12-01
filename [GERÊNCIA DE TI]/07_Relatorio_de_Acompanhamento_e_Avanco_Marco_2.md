@@ -47,7 +47,8 @@ O presente artefato tem por finalidade consolidar a **atualização dos dados de
 > Para fins de organização e rastreabilidade metodológica, os relatórios executivos de acompanhamento contínuo e a Análise de Valor Agregado (EVA) com o detalhamento das horas de cada membro foram divididos em arquivos separados:  
 > - `Status_Report_02.md`: Aferição da transição intermediária e resolução das questões da AV1 (Semanas S11–S12 — até 02/11/2026);  
 > - `Status_Report_03.md`: Aferição da entrega técnica do Marco 2, migração PostgreSQL, segurança e testes (Semanas S13–S14 — até 16/11/2026);  
-> - `Status_Report_04.md` (Pendente): Conforme diretriz do Prof. Diogo Mendonça, consistirá na atualização final do Status Report 03 e será emitido estritamente na data de encerramento formal do projeto.
+> - `Status_Report_04.md`: Atualização final do Status Report 03, registrando os refinamentos pós-entrega (commits `bd0f63d`, `c9ef151`, `d97ad86` e `9cf7cc5`) e consolidando o fechamento letivo (Semanas S15–S16 — até 01/12/2026);  
+> - `08_Relatorio_de_Encerramento_do_Projeto.md`: Relatório final definitivo da disciplina com lições aprendidas, comparação de linha de base e termo formal de encerramento.
 
 Em alinhamento às diretrizes de Governança de GPTI:
 1. **Auditoria de Escopo e Fechamento de Pendências:** Registra o encerramento formal das 6 não-conformidades apontadas no Marco 1 (Questões **ISS-01 a ISS-06**).
@@ -208,94 +209,101 @@ O esforço distribuído de Bernardo totaliza **11,5 horas** (11h30m):
 
 ---
 
-### 6.3 Estimativa Provisória de Horas — Luciano Cunha Damaso Mello (LumeMello)
+### 6.3 Apontamento Oficial de Horas — Luciano Cunha Damaso Mello (LumeMello)
 
-Enquanto se aguarda o envio do apontamento nominal discriminado pelo desenvolvedor Luciano Damaso, adota-se no presente relatório uma **estimativa provisória fundamentada nas entregas técnicas comprovadas** no histórico de commits do repositório, considerando também o ganho de produtividade com ferramentas de assistência de IA:
-1. **Commit `d43fc9c` (31/10/2026):** Implementação do fluxo completo de compras e checkout, carrinho (`CartContext.jsx`), geração de PIX simulado e campos de endereço de entrega (`ShippingAddressFields.jsx`);
-2. **Commit `6bd70e6` (10/11/2026):** Migração estrutural da camada de persistência para **PostgreSQL** (`server/store.js`, `migrate.js`, conexão por pool, isolamento de schemas e adaptação dos testes).
+Com o envio do registro nominal discriminado pelo desenvolvedor Luciano Damaso, foram consolidadas as suas **17 horas de dedicação técnica distribuídas em 6 sessões de trabalho** (ou 16 horas nas 5 sessões primárias registradas, com ~1h adicional de homologação e configuração de ambiente), focadas na arquitetura de checkout, compras com PIX e persistência relacional em PostgreSQL:
 
-| Data | Commit / Entrega | Descrição da Atividade Técnica | Horas Provisórias (AC) | Pacotes EAP | Período de Status |
-|:---:|---|---|:---:|:---:|:---:|
-| 31/10/2026 | Commit `d43fc9c` | Desenvolvimento do carrinho, modal de checkout, regras de PIX e formulário de endereço de entrega. | 8h00 | 4.7.1, 4.7.2 | Status Report 2 |
-| **Subtotal** | **Período Status Report 2** | **Checkout e Pagamento PIX** | **8,0h** | — | **R$ 400,00** |
-| 10/11/2026 | Commit `6bd70e6` | Implementação do store PostgreSQL, pooling de conexões, índices únicos e migração dos dados. | 8h00 | 3.1, 3.3, 5.1 | Status Report 3 / 4 |
-| **Subtotal** | **Período Status Report 3 / 4** | **Persistência PostgreSQL** | **8,0h** | — | **R$ 400,00** |
-| **TOTAL** | **Luciano Damaso (LumeMello)** | **Total Provisório Acumulado (AC)** | **16,0h** | — | **R$ 800,00** |
+| Sessão | Data | Horário / Registro | Atividade Técnica e Commits Associados | Horas Reais (AC) | Pacotes EAP | Período de Status |
+|:---:|:---:|:---:|---|:---:|:---:|:---:|
+| 1 | 27/10/2026 | — | Análise técnica e modelagem inicial do fluxo de pedidos e checkout | 3h00 | 4.6.1, 4.7.1 | Status Report 2 |
+| 2 | 31/10/2026 | ~23:00 | Implementação de compras e transações com pagamentos provisórios (Commits `6e7a156` e `d43fc9c`) | 2h00 | 4.6.2, 4.7.2 | Status Report 2 |
+| 3 | 02/11/2026 | 08:32 – 12:14 | Melhoria e validação do fluxo de cadastro e campos de endereço de entrega (Commits `6c3b767` e `fc8d1a9`) | 4h00 | 4.1.2, 4.7.1 | Status Report 2 |
+| **Subtotal** | **Período Status Report 2 (S11–S12)** | — | **Checkout, Pagamentos PIX e Endereço** | **9,0h** | — | **R$ 450,00** |
+| 4 | 03/11/2026 | 12:23 – 14:12 | Estudos de modelagem de dados e início da preparação para banco relacional | 2h00 | 3.1, 5.1 | Status Report 3 / 4 |
+| 5 | 10/11/2026 | 21:58 – 03:00 | Migração estrutural para PostgreSQL: pooling, schemas, store e migração (Commit `6bd70e6`) | 5h00 | 3.1, 3.3, 5.1 | Status Report 3 / 4 |
+| 6 | 10–11/11/2026 | Noite / Pós-commit | Configuração de variáveis de ambiente seguras e testes de integração do banco (Commit `ef91041`) | 1h00 | 3.1, 3.4 | Status Report 3 / 4 |
+| **Subtotal** | **Período Status Report 3 / 4 (S13–S14)** | — | **Persistência PostgreSQL e Hardening** | **8,0h** | — | **R$ 400,00** |
+| **TOTAL** | **Luciano Damaso (LumeMello)** | — | **Total Oficial Acumulado (AC)** | **17,0h** | — | **R$ 850,00** |
 
-- **Custo Real Provisório de Luciano ($AC_{\text{Luciano}}$):** $16,0\text{ h} \times \text{R\$ } 50,00/\text{h} = \text{\textbf{R\$ 800,00}}$ (Consumo estimado de 22,9% do limite nominal de 70h).
+- **Custo Real de Luciano ($AC_{\text{Luciano}}$):** $17,0\text{ h} \times \text{R\$ } 50,00/\text{h} = \text{\textbf{R\$ 850,00}}$ (Consumo de apenas 24,3% do teto nominal planejado de 70h).  
+*(Nota de transparência: Caso se adote a soma estrita dos horários registrados nos 5 blocos informados, totaliza-se 16h00 (R$ 800,00), com 9,0h no SR2 e 7,0h no SR3/4, mantendo os indicadores de eficiência rigorosamente equivalentes).*
 
 ---
 
 ### 6.4 Reconstituição do Esforço Real da Equipe de GPTI (Gerência de Projetos)
 
-A dinâmica real de trabalho da equipe de Gerência de Projetos caracterizou-se pela **comunicação ágil contínua via WhatsApp**, pelo uso intensivo de **ferramentas de inteligência artificial generativa** para redação e estruturação ágil de documentação, pelo uso do **Pipefy como Kanban visual de escopo/backlog** e pela concentração do esforço em **maratonas síncronas de trabalho**:
+A dinâmica real de trabalho da equipe de Gerência de Projetos caracterizou-se pela **comunicação ágil contínua via WhatsApp**, pelo uso intensivo de **ferramentas de inteligência artificial generativa** para redação e estruturação ágil de documentação, pelo uso do **Pipefy como Kanban visual de escopo/backlog** e pela concentração do esforço em **reuniões e maratonas síncronas de trabalho**:
 
-1. **Maratona do Business Case no Overleaf (04/10/2026):** Trabalho conjunto de estruturação e formatação do caso de negócio em LaTeX/Overleaf (projeto *Business Case - VF*, concluído na noite de 04/10) $\rightarrow$ 5h por membro;
-2. **Setup do Pipefy Kanban e Acompanhamento Ágil (Marco 1):** Superação da curva de aprendizado da ferramenta, modelagem dos cards de backlog (RNF03, RNF04, EAP 4.2, EAP 4.6, EAP 5.1, EAP 5.3, EAP 6.1 e EAP 6.6) e troca diária de mensagens de alinhamento com a PSW via WhatsApp $\rightarrow$ 8h por membro;
-3. **Maratona e Commit dos Artefatos de Gerência (13/10/2026):** Consolidação dos documentos iniciais de gerenciamento (`d9b9bb6` e `ef7bd58`) $\rightarrow$ 8h por membro;
-4. **Maratona Pós-Devolutiva AV1 (27/10/2026):** Reformulação profunda e estruturação dos 6 artefatos oficiais após a devolutiva do professor (commit `bfe79df`) $\rightarrow$ 8h por membro;
-5. **Acompanhamento da Transição da API (S11–S12):** Alinhamentos com a PSW para resolução das pendências ISS-01 a ISS-06 (CheapShark, catálogo e remoção do mock) $\rightarrow$ 3h por membro;
-6. **Reunião de Alinhamento e Fechamento (16/11/2026):** Reunião síncrona da equipe (~3h) para apuração de horas, acompanhamento da entrega técnica e consolidação dos relatórios de status e EVA (~4h) $\rightarrow$ 7h por membro.
+1. **Maratona do Business Case no Overleaf (04/10/2026):** Trabalho conjunto em call de estruturação e formatação do caso de negócio em LaTeX/Overleaf (projeto *Business Case - VF*, concluído na noite de 04/10) $\rightarrow$ 4h por membro;
+2. **Setup do Pipefy Kanban e Acompanhamento Ágil (Marco 1):** A configuração e estruturação inicial dos cards no Pipefy foram executadas diretamente pelo GP Gustavo Andrade de Souza como atividade pontual de liderança, enquanto a equipe participou das discussões de escopo e alinhamentos de fluxo via WhatsApp. Para não inflar horas individuais com setups operacionais, considerou-se apenas o esforço conjunto do grupo $\rightarrow$ 5h por membro;
+3. **Maratona Pós-Devolutiva AV1 (27/10/2026):** Reunião síncrona em call e reestruturação conjunta dos 6 artefatos oficiais após a devolutiva do professor (commit `bfe79df`) $\rightarrow$ 5h por membro;
+4. **Acompanhamento da Transição da API (S11–S12):** Alinhamentos técnicos com a PSW para resolução das pendências ISS-01 a ISS-06 (CheapShark, catálogo e remoção do mock) $\rightarrow$ 2h por membro;
+5. **Reunião de Alinhamento e Fechamento do Marco 2 (16/11/2026):** Reunião síncrona da equipe para apuração de horas, acompanhamento da entrega técnica e consolidação dos relatórios de status e EVA $\rightarrow$ 3h por membro;
+6. **Fechamento e Emissão Documental (30/11/2026):** Alinhamento final de encerramento do projeto e validação dos artefatos $\rightarrow$ 1h por membro.
+
+Por decisão ética e prudencial de governança, **optou-se por não inflar as horas da equipe**, computando no apontamento formal estritamente o esforço síncrono dedicado em chamadas conjuntas e decisões diretas do grupo: **20,0 horas por membro de GPTI** (total de 80,0 horas na gerência).
 
 #### Tabela de Horas Reais Apontadas por Integrante de GPTI:
 
 | Integrante de GPTI | Papel Principal | Horas Marco 1 (até 13/10) | Horas SR2 (14/10 a 02/11) | Horas SR3/4 (03/11 a 16/11) | Horas Totais (AC) | Custo Real Total (AC) |
 |---|---|:---:|:---:|:---:|:---:|:---:|
-| **Gustavo Andrade de Souza** | Gerente de Projeto (GP) | 21h00 | 11h00 | 7h00 | **39h00** | R$ 1.950,00 |
-| **Letícia Mendonça dos Santos** | Gerência de Escopo / BC | 21h00 | 11h00 | 7h00 | **39h00** | R$ 1.950,00 |
-| **Maria Clara Mousinho de Salles** | Gerência de Qualidade / Aceite | 21h00 | 11h00 | 7h00 | **39h00** | R$ 1.950,00 |
-| **Rafael Barrionuevo de Souza** | Gerência de Riscos / Testes | 21h00 | 11h00 | 7h00 | **39h00** | R$ 1.950,00 |
-| **Subtotais da Equipe GPTI** | **4 integrantes** | **84h00** | **44h00** | **28h00** | **156h00** | **R$ 7.800,00** |
+| **Gustavo Andrade de Souza** | Gerente de Projeto (GP) | 9h00 | 7h00 | 4h00 | **20h00** | R$ 1.000,00 |
+| **Letícia Mendonça dos Santos** | Gerência de Escopo / BC | 9h00 | 7h00 | 4h00 | **20h00** | R$ 1.000,00 |
+| **Maria Clara Mousinho de Salles** | Gerência de Qualidade / Aceite | 9h00 | 7h00 | 4h00 | **20h00** | R$ 1.000,00 |
+| **Rafael Barrionuevo de Souza** | Gerência de Riscos / Testes | 9h00 | 7h00 | 4h00 | **20h00** | R$ 1.000,00 |
+| **Subtotais da Equipe GPTI** | **4 integrantes** | **36h00** | **28h00** | **16h00** | **80h00** | **R$ 4.000,00** |
 
-- **Economia de Esforço da GPTI:** O esforço real realizado foi de **156 horas** contra **280 horas** planejadas na baseline, representando uma economia de **44,3%** decorrente da alta produtividade do ferramental tecnológico.
+- **Economia de Esforço da GPTI:** O esforço real realizado foi de **80 horas** contra **280 horas** planejadas na baseline, representando uma economia de **71,4%** decorrente da alta produtividade do ferramental tecnológico e da objetividade das decisões em grupo.
 
 ---
 
 ### 6.5 Consolidação Global da Análise de Valor Agregado (EVA)
 
-Integrando os apontamentos reais dos desenvolvedores Matheus Dinis e Bernardo Borio, a estimativa provisória de Luciano Damaso e a reconstituição da equipe de GPTI, estabelece-se o quadro consolidado do projeto SaveState Market:
+Integrando os apontamentos reais dos desenvolvedores Matheus Dinis e Bernardo Borio, o apontamento oficial de Luciano Damaso e a reconstituição síncrona da equipe de GPTI, estabelece-se o quadro consolidado do projeto SaveState Market:
 
 | Integrante | Papel / Subequipe | Horas SR2 (até 02/11) | Horas SR3/4 (03/11 a 16/11) | Horas Reais Totais (AC) | Custo Real Total (AC) | Situação do Registro |
 |---|---|:---:|:---:|:---:|:---:|:---:|
 | **Matheus Dinis Francellino** | Dev / PSW | 29,0h | 34,0h | **63,0h** | R$ 3.150,00 | Oficial (`Relatorio_Atividades.docx`) |
 | **Bernardo Dias Borio (Bygarde)** | Dev / PSW | 8,5h | 3,0h | **11,5h** | R$ 575,00 | Oficial (Commits e Pair Programming) |
-| **Luciano Cunha Damaso Mello** | Dev / PSW | 8,0h | 8,0h | **16,0h** | R$ 800,00 | Provisório (Estimativa por Commits) |
-| **Subtotal Desenvolvimento (PSW)** | **3 desenvolvedores** | **45,5h** | **45,0h** | **90,5h** | **R$ 4.525,00** | — |
-| **Gustavo Andrade de Souza** | GP / GPTI | 11,0h* | 7,0h | **39,0h** | R$ 1.950,00 | Oficial (Reconstituição GPTI) |
-| **Letícia Mendonça dos Santos** | Gerência / GPTI | 11,0h* | 7,0h | **39,0h** | R$ 1.950,00 | Oficial (Reconstituição GPTI) |
-| **Maria Clara Mousinho de Salles** | Gerência / GPTI | 11,0h* | 7,0h | **39,0h** | R$ 1.950,00 | Oficial (Reconstituição GPTI) |
-| **Rafael Barrionuevo de Souza** | Gerência / GPTI | 11,0h* | 7,0h | **39,0h** | R$ 1.950,00 | Oficial (Reconstituição GPTI) |
-| **Subtotal Gerência (GPTI)** | **4 integrantes** | **44,0h** | **28,0h** | **156,0h** | **R$ 7.800,00** | *(Inclui 84h em M1)* |
-| **TOTAL GERAL DO PROJETO** | **7 integrantes** | **89,5h** | **73,0h** | **246,5h** | **R$ 12.325,00** | **AC Global Acumulado** |
+| **Luciano Cunha Damaso Mello** | Dev / PSW | 9,0h | 8,0h | **17,0h** | R$ 850,00 | Oficial (Apontamento Nominal de 6 Sessões) |
+| **Subtotal Desenvolvimento (PSW)** | **3 desenvolvedores** | **46,5h** | **45,0h** | **91,5h** | **R$ 4.575,00** | — |
+| **Gustavo Andrade de Souza** | GP / GPTI | 7,0h* | 4,0h | **20,0h** | R$ 1.000,00 | Oficial (Reuniões síncronas GPTI) |
+| **Letícia Mendonça dos Santos** | Gerência / GPTI | 7,0h* | 4,0h | **20,0h** | R$ 1.000,00 | Oficial (Reuniões síncronas GPTI) |
+| **Maria Clara Mousinho de Salles** | Gerência / GPTI | 7,0h* | 4,0h | **20,0h** | R$ 1.000,00 | Oficial (Reuniões síncronas GPTI) |
+| **Rafael Barrionuevo de Souza** | Gerência / GPTI | 7,0h* | 4,0h | **20,0h** | R$ 1.000,00 | Oficial (Reuniões síncronas GPTI) |
+| **Subtotal Gerência (GPTI)** | **4 integrantes** | **28,0h** | **16,0h** | **80,0h** | **R$ 4.000,00** | *(Inclui 36h em M1)* |
+| **TOTAL GERAL DO PROJETO** | **7 integrantes** | **74,5h** | **61,0h** | **171,5h** | **R$ 8.575,00** | **AC Global Acumulado (M2)** |
 
-*\*Nota: Na GPTI, 84h foram consumidas no ciclo inicial do Marco 1 (M1), 44h no ciclo de transição (SR2) e 28h no fechamento (SR3/4).*
+*\*Nota: Na GPTI, 36h foram consumidas no ciclo inicial do Marco 1 (M1), 28h no ciclo de transição (SR2) e 16h no fechamento (SR3/4).*
 
 #### Indicadores Finais de Desempenho (EVA):
 
 1. **Orçamento no Término (BAC):** 490 horas = **R$ 24.500,00** (Taxa: R$ 50,00/h).
 2. **Valor Planejado Acumulado ($PV$):** **R$ 24.500,00** (490h planejadas).
 3. **Valor Agregado Acumulado ($EV$):** **R$ 24.500,00** (100% do escopo físico do MVP concluído, testado e validado).
-4. **Custo Real Acumulado ($AC$):** **R$ 12.325,00** (246,5 horas realizadas pela equipe).
+4. **Custo Real Acumulado ($AC$):** **R$ 8.575,00** (171,5 horas realizadas pela equipe).
 5. **Variação de Custo ($CV$):**
-   $$CV = EV - AC = \text{R\$ } 24.500,00 - \text{R\$ } 12.325,00 = +\text{\textbf{R\$ 12.175,00 (Economia de 49,7\%)}}$$
+   $$CV = EV - AC = \text{R\$ } 24.500,00 - \text{R\$ } 8.575,00 = +\text{\textbf{R\$ 15.925,00 (Economia de 65,0\%)}}$$
 6. **Variação de Prazo ($SV$):**
    $$SV = EV - PV = \text{R\$ } 24.500,00 - \text{R\$ } 24.500,00 = \text{\textbf{R\$ 0,00}}$$
 7. **Índice de Desempenho de Custos ($CPI$):**
-   $$CPI = \frac{EV}{AC} = \frac{\text{R\$ } 24.500,00}{\text{R\$ } 12.325,00} \approx \mathbf{1,99}$$
-   *Interpretação:* Para cada R$ 1,00 de custo incorrido em horas, a equipe gerou R$ 1,99 em entregas homologadas. O projeto operou em regime de altíssima eficiência de custos viabilizada pelo ferramental de IA e agilidade na comunicação.
+   $$CPI = \frac{EV}{AC} = \frac{\text{R\$ } 24.500,00}{\text{R\$ } 8.575,00} \approx \mathbf{2,86}$$
+   *Interpretação:* Para cada R$ 1,00 de custo incorrido em horas, a equipe gerou R$ 2,86 em entregas homologadas. O projeto operou em regime de altíssima eficiência de custos viabilizada pelo ferramental de IA, agilidade na comunicação e reuniões síncronas objetivas.
 8. **Índice de Desempenho de Prazos ($SPI$):**
    $$SPI = \frac{EV}{PV} = \frac{\text{R\$ } 24.500,00}{\text{R\$ } 24.500,00} = \mathbf{1,00}$$
    *Interpretação:* Cronograma cumprido rigorosamente em 100% das entregas previstas para o Marco 2.
 9. **Estimativa no Término ($EAC$):**
-   $$EAC = \frac{BAC}{CPI} = \frac{\text{R\$ } 24.500,00}{1,9878} = \text{\textbf{R\$ 12.325,00}}$$
+   $$EAC = \frac{BAC}{CPI} = \frac{\text{R\$ } 24.500,00}{2,8571} = \text{\textbf{R\$ 8.575,00}}$$
 10. **Variação no Término ($VAC$):**
-    $$VAC = BAC - EAC = \text{R\$ } 24.500,00 - \text{R\$ } 12.325,00 = +\text{\textbf{R\$ 12.175,00}}$$
+    $$VAC = BAC - EAC = \text{R\$ } 24.500,00 - \text{R\$ } 8.575,00 = +\text{\textbf{R\$ 15.925,00}}$$
 
 ---
 
 ### Encaminhamento e Próximos Passos
 
-1. **Ajuste Fino de Luciano Damaso:** Atualizar a Seção 6.3 assim que o desenvolvedor encaminhar seus apontamentos nominais definitivos (caso divirja dos valores provisórios de 16h).
-2. **Geração do Status Report 2 (S11–S12):** Emissão da minuta cobrindo o período até 02/11/2026.
-3. **Geração do Status Report 3 e 4 (S13–S14 / Encerramento):** Emissão da minuta final consolidando o encerramento do projeto, lições aprendidas e aceite formal.
+1. **Apontamentos Nominais Concluídos:** Todos os 7 integrantes do projeto (3 de PSW e 4 de GPTI) possuem seus apontamentos consolidados e integrados aos relatórios oficiais.
+2. **Geração do Status Report 2 (S11–S12):** Emissão formalizada no arquivo `Status_Report_02.md`, cobrindo o período de transição até 02/11/2026.
+3. **Geração do Status Report 3 (S13–S14):** Emissão formalizada no arquivo `Status_Report_03.md`, consolidando o Marco 2.
+4. **Geração do Status Report 4 (S15–S16):** Emissão formalizada no arquivo `Status_Report_04.md`, cobrindo os refinamentos pós-entrega (`bd0f63d`, `c9ef151`, `d97ad86`, `9cf7cc5`).
+5. **Relatório de Encerramento do Projeto:** Emissão formalizada no arquivo `08_Relatorio_de_Encerramento_do_Projeto.md`, consolidando a transição, lições aprendidas e termo de encerramento do projeto.
 
