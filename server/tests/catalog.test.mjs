@@ -18,7 +18,7 @@ const store = await import("../store.js");
 const { createApp } = await import("../app.js");
 const { resetFalhasLookup } = await import("../catalog.js");
 const { resetAllLimiters } = await import("../rateLimit.js");
-const { refKey } = await import("../refKey.js");
+const { refKey } = await import("../refkey.js");
 const bcrypt = (await import("bcryptjs")).default;
 
 const realFetch = globalThis.fetch;

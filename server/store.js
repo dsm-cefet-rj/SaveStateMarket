@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import pg from "pg";
-import { refKey } from "./refKey.js";
+import { refKey } from "./refkey.js";
 
 const { Pool } = pg;
 const DB_PATH = path.resolve(process.env.DB_PATH || "db.json");

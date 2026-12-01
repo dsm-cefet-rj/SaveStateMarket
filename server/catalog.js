@@ -8,7 +8,7 @@ import { exigeJwt, exigeAdmin } from "./auth.js";
 import { fail, parse, sameId, now, exigeGravado } from "./http.js";
 import { urlSegura } from "./schemas.js";
 import { criarLimitador, ipDe } from "./rateLimit.js";
-import { refKey } from "./refKey.js";
+import { refKey } from "./refkey.js";
 
 const router = Router();
 
