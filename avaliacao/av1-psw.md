@@ -7,7 +7,7 @@ A nota de cada aluno é a parte comum do grupo mais a qualidade individual. Quem
 | Aluno | Nota |
 | --- | ---: |
 | Matheus Dinis Francellino | 70 |
-| Luciano Cunha Damaso Mello | 35 |
+| Luciano Cunha Damaso Mello | 70 |
 | Bernardo Dias Borio | 70 |
 
 ## Parte comum — 35/60
@@ -43,9 +43,9 @@ Desconto na parte individual:
 
 O catálogo separa carregando e lista vazia. A proposta só segue depois de `response.ok`. A mesa impede quem fez a última ação de aceitar a própria oferta.
 
-## Luciano Cunha Damaso Mello — 35
+## Luciano Cunha Damaso Mello — 70
 
-O commit "Versão inicial do sistema", no nome LumeMello, cria as páginas HTML `index.html`, `login.html`, `offers.html`, `product.html`, `profile.html`, `sell.html` e `ticket.html`. O commit seguinte de Matheus, "react1.0", apaga essas páginas e coloca o React que está no ar. Os outros commits de LumeMello alteram o README. O refinamento atribui a ele condição da mídia, anúncio, jogo e transação. Essa parte, na entrega que roda, está no histórico de Matheus. A nota é a parte comum do grupo, 35 pontos. Sem commit no aplicativo React, não há parte individual a avaliar.
+Na entrega da AV1, o commit "Versão inicial do sistema", no nome LumeMello, cria as páginas HTML `index.html`, `login.html`, `offers.html`, `product.html`, `profile.html`, `sell.html` e `ticket.html`. O commit seguinte de Matheus, "react1.0", apaga essas páginas e coloca o React que está no ar. Os outros commits dele até a AV1 alteram o README. O refinamento atribui a ele condição da mídia, anúncio, jogo e transação. Essa parte, na entrega que roda, está no histórico de Matheus. A partir de 01/11 a `main` tem commits no nome dele: pagamento simulado, cadastro de endereço, PostgreSQL e a confirmação de pagamento no admin. A nota fica em 70, a menor nota individual do grupo.
 
 ## Bernardo Dias Borio — 70
 
