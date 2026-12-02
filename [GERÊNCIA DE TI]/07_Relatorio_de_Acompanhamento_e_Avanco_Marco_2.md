@@ -47,7 +47,7 @@ O presente artefato tem por finalidade consolidar a **atualização dos dados de
 > Para fins de organização e rastreabilidade metodológica, os relatórios executivos de acompanhamento contínuo e a Análise de Valor Agregado (EVA) com o detalhamento das horas de cada membro foram divididos em arquivos separados:  
 > - `Status_Report_02.md`: Aferição da transição intermediária e resolução das questões da AV1 (Semanas S11–S12 — até 02/11/2026);  
 > - `Status_Report_03.md`: Aferição da entrega técnica do Marco 2, migração PostgreSQL, segurança e testes (Semanas S13–S14 — até 16/11/2026);  
-> - `Status_Report_04.md`: Atualização final do Status Report 03, registrando os refinamentos pós-entrega (commits `bd0f63d`, `c9ef151`, `d97ad86` e `9cf7cc5`) e consolidando o fechamento letivo (Semanas S15–S16 — até 01/12/2026);  
+> - `Status_Report_04.md`: Atualização final do Status Report 03, registrando os refinamentos pós-entrega (commits `3ecb59c`, `bd0f63d`, `c9ef151`, `d97ad86` e `9cf7cc5`) e consolidando o fechamento letivo (Semanas S15–S16 — até 01/12/2026);  
 > - `08_Relatorio_de_Encerramento_do_Projeto.md`: Relatório final definitivo da disciplina com lições aprendidas, comparação de linha de base e termo formal de encerramento.
 
 Em alinhamento às diretrizes de Governança de GPTI:
@@ -304,6 +304,6 @@ Integrando os apontamentos reais dos desenvolvedores Matheus Dinis e Bernardo Bo
 1. **Apontamentos Nominais Concluídos:** Todos os 7 integrantes do projeto (3 de PSW e 4 de GPTI) possuem seus apontamentos consolidados e integrados aos relatórios oficiais.
 2. **Geração do Status Report 2 (S11–S12):** Emissão formalizada no arquivo `Status_Report_02.md`, cobrindo o período de transição até 02/11/2026.
 3. **Geração do Status Report 3 (S13–S14):** Emissão formalizada no arquivo `Status_Report_03.md`, consolidando o Marco 2.
-4. **Geração do Status Report 4 (S15–S16):** Emissão formalizada no arquivo `Status_Report_04.md`, cobrindo os refinamentos pós-entrega (`bd0f63d`, `c9ef151`, `d97ad86`, `9cf7cc5`).
+4. **Geração do Status Report 4 (S15–S16):** Emissão formalizada no arquivo `Status_Report_04.md`, cobrindo os refinamentos pós-entrega (`3ecb59c`, `bd0f63d`, `c9ef151`, `d97ad86`, `9cf7cc5`).
 5. **Relatório de Encerramento do Projeto:** Emissão formalizada no arquivo `08_Relatorio_de_Encerramento_do_Projeto.md`, consolidando a transição, lições aprendidas e termo de encerramento do projeto.
 

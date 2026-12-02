@@ -32,7 +32,7 @@ Em conformidade com as boas práticas do PMBOK (8ª edição) e as diretrizes pe
 | **Saneamento da AV1** | Fechamento das 6 pendências (ISS-01 a ISS-06) | 🟢 **Aprovado** | Homologado em `07_Relatorio_de_Acompanhamento_e_Avanco_Marco_2.md` e `Status_Report_02.md`. |
 | **Entrega do Marco 2 (M2) e Pós-Entrega** | Backend Node/Express 5, PostgreSQL, JWT, Zod, PIX e Auditoria Admin | 🟢 **Aprovado** | Auditado em `Status_Report_03.md` e `Status_Report_04.md`, com suíte `node:test`. |
 | **Cumprimento do Cronograma** | Entrega antes do prazo limite de 07/12/2026 | 🟢 **Aprovado** | Concluído em 01/12/2026, com antecedência segura para correção docente. |
-| **Controle Orçamentário** | Manter esforço abaixo de R$ 24.500,00 (490h) | 🟢 **Aprovado** | Custo real efetivo de **R$ 8.825,00** (176,5h), economia de **64,0%**. |
+| **Controle Orçamentário** | Manter esforço abaixo de R$ 24.500,00 (490h) | 🟢 **Aprovado** | Custo real efetivo de **R$ 8.975,00** (179,5h), economia de **63,4%**. |
 | **Documentação e Sustentação** | Guia completo de instalação, `.env.example` e endpoints | 🟢 **Aprovado** | `README.md` atualizado (`9447569`) e artefatos completos em `[GERÊNCIA DE TI]`. |
 
 ---
@@ -85,7 +85,7 @@ Todos os **16 Casos de Uso (UC01 a UC16)** especificados pela equipe de PSW fora
   - **Marco 1 (05/10):** Entregue com desvio de escopo/prazo ($SPI = 0,65$) devido ao uso inicial de `json-server`;
   - **Transição / SR2 (02/11):** Recuperação para $SPI = 0,90$ com o fechamento das issues ISS-01 a ISS-06;
   - **Marco 2 / SR3 (16/11):** Entrega da API Express + PostgreSQL + JWT atingindo $SPI = 1,00$;
-  - **Refinamentos Pós-Entrega / SR4 (17/11 a 01/12):** Hardening do catálogo e rate limit (`bd0f63d`), fluxo completo de pagamentos/reembolsos/auditoria admin (`c9ef151`, `d97ad86`, `9cf7cc5`) e atualização do `README.md` (`9447569`), concluídos dentro da janela final com $SPI = \mathbf{1,00}$.
+  - **Refinamentos Pós-Entrega / SR4 (17/11 a 01/12):** Ajustes de interface e correções de bugs/senhas (`3ecb59c`), hardening do catálogo e rate limit (`bd0f63d`), fluxo completo de pagamentos/reembolsos/auditoria admin (`c9ef151`, `d97ad86`, `9cf7cc5`) e atualização do `README.md` (`9447569`), concluídos dentro da janela final com $SPI = \mathbf{1,00}$.
 
 ---
 
@@ -96,26 +96,26 @@ Todos os **16 Casos de Uso (UC01 a UC16)** especificados pela equipe de PSW fora
 | **$BAC$ (Orçamento Total)** | R$ 24.500,00 | R$ 24.500,00 | R$ 24.500,00 | 490 horas a R$ 50,00/h. |
 | **$PV$ (Valor Planejado)** | R$ 24.500,00 | R$ 24.500,00 | R$ 24.500,00 | 100% do cronograma transcorrido. |
 | **$EV$ (Valor Agregado)** | R$ 24.500,00 | R$ 24.500,00 | R$ 24.500,00 | 100% das entregas validadas e aprovadas. |
-| **$AC$ (Custo Real)** | R$ 24.500,00 | **R$ 18.625,00** | **R$ 8.825,00** | Esforço efetivo incorrido pela equipe. |
-| **$CV$ (Variação de Custo)** | R$ 0,00 | **+R$ 5.875,00** | **+R$ 15.675,00** | Economia de **64,0%** sobre o orçamento planejado. |
+| **$AC$ (Custo Real)** | R$ 24.500,00 | **R$ 18.775,00** | **R$ 8.975,00** | Esforço efetivo incorrido pela equipe. |
+| **$CV$ (Variação de Custo)** | R$ 0,00 | **+R$ 5.725,00** | **+R$ 15.525,00** | Economia de **63,4%** sobre o orçamento planejado. |
 | **$SV$ (Variação de Prazo)** | R$ 0,00 | **R$ 0,00** | **R$ 0,00** | Cronograma cumprido rigorosamente em dia. |
-| **$CPI$ (Índice de Custo)** | 1,00 | **1,32** | **2,78** | Retorno de R$ 2,78 em valor por R$ 1,00 gasto. |
+| **$CPI$ (Índice de Custo)** | 1,00 | **1,30** | **2,73** | Retorno de R$ 2,73 em valor por R$ 1,00 gasto. |
 | **$SPI$ (Índice de Prazo)** | 1,00 | **1,00** | **1,00** | Eficiência de cronograma de 100%. |
 
 #### Consolidação Final do Apontamento Nominal de Horas:
 
 | Integrante | Função / Subequipe | Horas Reais (AC) | Custo Real (R$ 50/h) | Método de Apuração |
 |---|---|:---:|:---:|---|
-| **Matheus Dinis Francellino** | Dev / PSW | 63,0h | R$ 3.150,00 | Relatório Oficial (`Relatorio_Atividades.docx`) até 11/11 + refinamentos sem custo adicional no README |
+| **Matheus Dinis Francellino** | Dev / PSW | 66,0h | R$ 3.300,00 | `Relatorio_Atividades.docx` (63h) + commit `3ecb59c` em 25/11 (1h interface + 2h bugs) + README sem horas adicionais |
 | **Bernardo Dias Borio (Bygarde)** | Dev / PSW | 13,5h | R$ 675,00 | Sessões/pair programming + commits `9465dc2`, `6166ec8` e `bd0f63d` (+2h em 27/11) |
 | **Luciano Cunha Damaso Mello** | Dev / PSW | 20,0h | R$ 1.000,00 | 6 sessões até 10/11 (17h) + sessão de 30/11 (11:30–14:30, +3h) para commits `c9ef151`, `d97ad86` e `9cf7cc5` |
-| **Subtotal Desenvolvimento (PSW)** | **3 desenvolvedores** | **96,5h** | **R$ 4.825,00** | Consumo de 46,0% do teto nominal de 210h da PSW |
+| **Subtotal Desenvolvimento (PSW)** | **3 desenvolvedores** | **99,5h** | **R$ 4.975,00** | Consumo de 47,4% do teto nominal de 210h da PSW |
 | **Gustavo Andrade de Souza** | GP / GPTI | 20,0h | R$ 1.000,00 | Reuniões síncronas conjuntas e liderança de GP |
 | **Letícia Mendonça dos Santos** | Gerência / GPTI | 20,0h | R$ 1.000,00 | Reuniões síncronas conjuntas e controle documental |
 | **Maria Clara Mousinho de Salles** | Gerência / GPTI | 20,0h | R$ 1.000,00 | Reuniões síncronas conjuntas e validação de aceite |
 | **Rafael Barrionuevo de Souza** | Gerência / GPTI | 20,0h | R$ 1.000,00 | Reuniões síncronas conjuntas e monitoramento de riscos |
 | **Subtotal Gerência (GPTI)** | **4 gerentes** | **80,0h** | **R$ 4.000,00** | Consumo de 28,6% do teto nominal de 280h da GPTI |
-| **TOTAL GERAL DO PROJETO** | **7 integrantes** | **176,5h** | **R$ 8.825,00** | **Superávit final consolidado de R$ 15.675,00** |
+| **TOTAL GERAL DO PROJETO** | **7 integrantes** | **179,5h** | **R$ 8.975,00** | **Superávit final consolidado de R$ 15.525,00** |
 
 *\*Nota de Governança sobre as Horas de GPTI: Em consonância com a decisão gerencial de não inflar horas individuais com atividades assíncronas isoladas (como a configuração de cards no Pipefy conduzida diretamente pelo GP), computou-se estritamente o tempo despendido em reuniões síncronas conjuntas e decisões diretas do grupo (20,0h por integrante).*
 
@@ -131,7 +131,7 @@ Seguindo o padrão metodológico ensinado pelo Prof. Diogo Mendonça no módulo 
 - **Ação / Recomendação:** Adotar abordagem **Schema-First / API-First**, modelando schemas PostgreSQL, índices únicos e bloqueios transacionais desde o primeiro sprint.
 
 ### Lição 2: Produtividade Técnica Alavancada por Inteligência Artificial
-- **Fato:** A equipe entregou 100% do MVP e módulos avançados de auditoria/segurança consumindo apenas 176,5 horas reais (36,0% das 490h planejadas), alcançando um $CPI$ de 2,78.
+- **Fato:** A equipe entregou 100% do MVP e módulos avançados de auditoria/segurança consumindo apenas 179,5 horas reais (36,6% das 490h planejadas), alcançando um $CPI$ de 2,73.
 - **Causa:** Uso sistemático de IA generativa na elaboração de endpoints Express, validações Zod, testes automatizados e documentação PMBOK.
 - **Ação / Recomendação:** Recalibrar as bases históricas de estimativa de esforço para projetos assistidos por IA, evitando superdimensionamento de cronogramas e orçamentos.
 
