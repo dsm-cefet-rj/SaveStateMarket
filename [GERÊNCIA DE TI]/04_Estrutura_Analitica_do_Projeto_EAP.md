@@ -9,7 +9,7 @@ Artefato 04: Estrutura Analítica do Projeto (EAP) e Matriz de Rastreabilidade
 
 ---
 
-**Grupo:** Grupo 3
+**Grupo:** Grupo 3 (Grupo D)
 
 **Integrantes:**
 - Bernardo Dias Borio  
@@ -45,7 +45,7 @@ A estrutura foi construída a partir das entregas, escopo e prioridades definida
 4. **Desenvolvimento do MVP**
 5. **Testes, Validação e Encerramento**
 
-> **Nota sobre o escopo do MVP:** Em conformidade com as boas práticas de gerenciamento de projetos (onde a EAP deve conter estritamente o trabalho a ser realizado na linha de base do projeto), as funcionalidades pós-MVP (RF08, RF09, RF10) não integram a EAP do MVP. O pacote de testes, validação e encerramento assume, portanto, a numeração sequencial de pacote 5.
+> **Nota sobre o escopo do MVP e Controle de Mudanças:** Em conformidade com as boas práticas de gerenciamento de projetos, a EAP original do MVP priorizou os pacotes 1 a 5 (totalizando **490 horas** após reconciliação com a matriz de esforço do Plano do Projeto via **CR-06**). As funcionalidades pós-MVP (`RF08` Chat, `RF09` Reputação, `RF10` Suporte) e os módulos administrativos/financeiros (`Admin`, `Reembolsos PIX`, `Auditoria Transacional`) entregues ao longo da execução constam formalizados por Solicitação de Mudança em `09_Registro_de_Mudancas_CR.md` (`CR-01` a `CR-05`).
 
 ## 4.2 EAP Decomposta
 
@@ -98,7 +98,7 @@ A estrutura foi construída a partir das entregas, escopo e prioridades definida
 
 ---
 
-# 6. Matriz de Rastreabilidade
+# 5. Matriz de Rastreabilidade
 
 A matriz de rastreabilidade estabelece a relação entre os requisitos, as entregas da EAP, a fase correspondente e os critérios utilizados para validar a solução.
 
@@ -111,19 +111,20 @@ A matriz de rastreabilidade estabelece a relação entre os requisitos, as entre
 | RF05 | Benchmark de preços | 4.5 | MVP | Referência externa de preço é consultada e exibida ao lado do valor anunciado. |
 | RF06 | Envio e recebimento de ofertas | 4.6 | MVP | Oferta pode ser enviada, recebida, aceita ou recusada com registro histórico. |
 | RF07 | Registro de pedidos e transações | 4.7 | MVP | Negociação concluída gera registro de pedido com acompanhamento de status. |
-| RF08 | Comunicação entre usuários | — | Fora da linha de base (Pós-MVP) | Protótipo funcional implementado no código (`NegotiationDesk.jsx`), mantido fora da baseline do MVP. |
-| RF09 | Perfil e reputação | — | Fora da linha de base (Pós-MVP) | Protótipo funcional implementado no código (`OperativeProfile.jsx`), mantido fora da baseline do MVP. |
-| RF10 | Sistema de suporte | — | Fora da linha de base (Pós-MVP) | Protótipo funcional implementado no código (`SupportTicket.jsx`), mantido fora da baseline do MVP. |
+| RF08 | Comunicação entre usuários | — | Incorporado pós-M2 via CR-01 (originalmente Pós-MVP) | Protótipo inicial no M1 (`CR-01`); integrado ao fluxo com bloqueio em recusas e preservação pós-aceite em `NegotiationDesk.jsx`. |
+| RF09 | Perfil e reputação | — | Incorporado pós-M2 via CR-02 (originalmente Pós-MVP) | Protótipo inicial no M1 (`CR-02`); limitado a participantes de pedido `approved` com unicidade no PostgreSQL. |
+| RF10 | Sistema de suporte | — | Incorporado pós-M2 via CR-03 (originalmente Pós-MVP) | Protótipo inicial no M1 (`CR-03`); atendimento administrativo e código de acesso para visitantes (`SupportTicket.jsx`). |
+| CR-04 | Área Administrativa, Reembolsos PIX e Auditoria | — | Incorporado via CR-04 (S13–S16) | Rotas `/admin/*`, moderação de denúncias/tickets, confirmação de PIX/reembolsos e trilha imutável em `/admin/audit`. |
 | RNF01 | Plataforma web mobile-first e responsiva | 3 / 4 | MVP | Interface funciona em diferentes dispositivos (mobile, tablet, desktop). |
-| RNF02 | Desempenho de carregamento | 4 / 5 | MVP | Páginas carregam em tempo aceitável em ambiente local. |
-| RNF03 | Segurança de senhas | 4.1 | MVP | Senhas armazenadas com hash seguro (planejado para produção). |
+| RNF02 | Desempenho de carregamento | 4 / 5 | MVP | Páginas carregam em tempo aceitável (< 3s) em ambiente local (`json-server` no M1; Express + PostgreSQL no M2). |
+| RNF03 | Segurança de senhas | 4.1 | MVP | No protótipo M1 com `json-server`, senhas em texto simples por limitação da ferramenta; hash `bcryptjs` obrigatório na API Express + PostgreSQL do M2. |
 | RNF04 | Privacidade de dados | 4.1 / 4.6 | MVP | Dados de contato protegidos até aceite mútuo. |
-| RNF05 | Disponibilidade | 4 / 5 | MVP | Aplicação operacional em ambiente local (json-server + front-end). |
+| RNF05 | Disponibilidade | 4 / 5 | MVP | Aplicação operacional em ambiente de desenvolvimento local (`json-server` no M1; API Express + PostgreSQL no M2), com arquitetura visando 99% em eventual produção. |
 | RNF06 | Usabilidade | 3 / 4 | MVP | Navegação intuitiva e feedback visual. |
 
 ---
 
-# 7. Visão Consolidada das Entregas
+# 6. Visão Consolidada das Entregas
 
 ### Relação entre entregas, prioridade e resultado esperado
 
@@ -145,7 +146,7 @@ A matriz de rastreabilidade estabelece a relação entre os requisitos, as entre
 
 ## Aprovação da EAP e Rastreabilidade
 
-**Patrocinador:** Patrocinador do Projeto (Papel de Validação e Aceite Formal)  
+**Patrocinador:** Prof. Dr. Diogo Silveira Mendonça *(Papel de Validação e Aceite Formal)*  
 **Assinatura:** __________________________________________________  
 **Data:** ____ / ____ / ________
 

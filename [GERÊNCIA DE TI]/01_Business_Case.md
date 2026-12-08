@@ -9,7 +9,7 @@ Artefato 01: Business Case Simplificado
 
 ---
 
-**Grupo:** Grupo 3
+**Grupo:** Grupo 3 (Grupo D)
 
 **Integrantes:**
 - Bernardo Dias Borio  
@@ -37,7 +37,7 @@ Rio de Janeiro -- RJ
 
 **Nome do projeto:** SaveState Market.
 
-**Grupo:** Grupo 3.
+**Grupo:** Grupo 3 (Grupo D).
 
 **Declaração de propósito:**
 Desenvolver uma plataforma web mobile-first especializada na compra, venda e troca de mídias físicas de jogos eletrônicos usados. A solução visa estruturar o mercado secundário por meio da consolidação de anúncios, fornecimento de referências de preços médios praticados no mercado e padronização do registro das condições físicas de conservação dos itens.
@@ -232,7 +232,7 @@ A especialização da plataforma e o uso de referências externas representam me
 
 ## Aprovação do Business Case
 
-**Patrocinador:** Patrocinador do Projeto (Papel de Validação e Aceite Formal)  
+**Patrocinador:** Prof. Dr. Diogo Silveira Mendonça *(Papel de Validação e Aceite Formal)*  
 **Assinatura:** __________________________________________________  
 **Data:** ____ / ____ / ________
 

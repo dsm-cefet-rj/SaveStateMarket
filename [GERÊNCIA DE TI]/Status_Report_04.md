@@ -5,7 +5,7 @@
 
 ## 1. Informações Gerais do Projeto
 
-**Nome do Projeto:** SaveState Market  
+**Nome do Projeto:** SaveState Market *(Grupo 3 / Grupo D)*  
 **Gerente de Projeto:** Gustavo Andrade de Souza  
 **Equipe de Gerenciamento (GPTI):**  
 - Gustavo Andrade de Souza  
@@ -19,78 +19,74 @@
 - Matheus Dinis Francellino  
 
 **Professor / Patrocinador:** Diogo Silveira Mendonça  
-**Data de Status:** 01/12/2026 *(Atualização pós-Marco 2 e fechamento final dentro da janela letiva)*  
+**Data de Status:** 01/12/2026 *(Atualização pós-Marco 2 e fechamento letivo dentro do prazo máximo de 07/12/2026)*  
 **Período de Cobertura:** 17/11/2026 a 01/12/2026 *(Semanas S15–S16 / Atualização Pós-Marco 2)*  
-**Documento Base:** Atualização direta e consolidação de encerramento do `Status_Report_03.md`.
+**Commits Auditados no Período:** `3ecb59c`, `bd0f63d`, `c9ef151`, `d97ad86`, `9cf7cc5`, `9447569`, `9d79935`  
+**Documento Base:** Atualização direta de encerramento do `Status_Report_03.md` e consolidação para `08_Relatorio_de_Encerramento_do_Projeto.md`.
 
 ---
 
 ## 2. Sumário Executivo
 
-O presente **Status Report 04** cumpre a diretriz metodológica apresentada pelo Prof. Diogo Mendonça, atuando como a **atualização final do Status Report 03** para registrar exclusivamente os incrementos técnicos e horas realizados após a entrega do Marco 2 (16/11/2026) até o encerramento definitivo do projeto:
+O presente **Status Report 04** atua estritamente como a **atualização final do Status Report 03**, consolidando as últimas entregas técnicas e documentais realizadas entre `17/11/2026` e `01/12/2026` para encerrar os **6 pacotes remanescentes (`1.3`, `1.4`, `5.2`, `5.4`, `5.5` e `5.6`)**:
 
-1. **Commit `3ecb59c` (25/11/2026), por Matheus Dinis — +3,0h:** Dedicação de **1h00 em ajustes de design e interface** (`DropAsset.jsx`, `GameCombobox.jsx`, `NegotiationDesk.jsx`, `SupportTicket.jsx`) e **2h00 na resolução de bugs** e hardening do fluxo de recuperação de senha (`AdminPasswordReset.jsx`, `PasswordChangeBanner.jsx`, `seguranca.test.mjs`).
-2. **Commit `bd0f63d` (27/11/2026), por Bernardo Borio (Bygarde) — +2,0h:** Implementação de índice único de jogos no PostgreSQL (`#42`), mecanismo de lookup restrito ao catálogo oficial com cache de falha (`#31`) e limitação de taxa / rate limiting (`#43`).
-3. **Sessão de 30/11/2026 (11:30–14:30) / Commits `c9ef151`, `d97ad86` e `9cf7cc5`, por Luciano Damaso (LumeMello) — +3,0h:** Implementação da confirmação administrativa de pagamentos PIX e reembolsos (`AdminPayments.jsx`), reserva atômica de 15 minutos com expiração automática no checkout, trilha de auditoria administrativa transacional (`AdminAudit.jsx`, `/admin/audit`), filtros em listas administrativas (`AdminListFilters.jsx`) e correção de importação do módulo `refkey.js`.
-4. **Commit `9447569` (01/12/2026), por Matheus Dinis — 0,0h contabilizadas:** Atualização completa da documentação técnica do projeto no `README.md` (sem acréscimo de horas no apontamento por decisão gerencial).
-5. **Alinhamento Ético das Horas de GPTI:** Mantido o cômputo estrito do tempo despendido em reuniões síncronas conjuntas e decisões diretas do grupo (**20,0h por membro de GPTI**, totalizando 80,0h na gerência), sem inflar horas individuais com atividades operacionais isoladas (como o setup do Pipefy realizado pelo GP).
-
-O status global do projeto encerra-se classificado como 🟢 **Verde**, sem alterações no mapa de riscos e com 100% das entregas validadas.
+1. **Commit `3ecb59c` (25/11/2026), por Matheus Dinis — +3,0h:** **1h00 em ajustes de design/interface** (`DropAsset.jsx` com layout responsivo em 2 colunas desktop e label `text-sm` concluindo `5.2`, `GameCombobox.jsx`, `NegotiationDesk.jsx` preservando chat após aceite, `SupportTicket.jsx`) e **2h00 na correção de bugs** (substituição do `<select>` por `GameCombobox.jsx`, exibição de erros dentro do modal de contraproposta e recuperação de senha com `AdminPasswordReset.jsx`, `PasswordChangeBanner.jsx` e `seguranca.test.mjs`).
+2. **Commit `bd0f63d` (27/11/2026), por Bernardo Borio (Bygarde) — +2,0h:** Índice único de jogos no PostgreSQL (`#42`), lookup restrito ao catálogo com cache de falha (`#31`) e rate limiting em `/price_references/lookup` (`#43`).
+3. **Sessão de 30/11/2026 (11:30–14:30) / Commits `c9ef151`, `d97ad86` e `9cf7cc5`, por Luciano Damaso — +3,0h:** Confirmação administrativa de pagamentos PIX e reembolsos (`AdminPayments.jsx`), reserva atômica de 15 minutos no checkout com liberação automática por expiração, trilha de auditoria transacional (`AdminAudit.jsx`, `/admin/audit`), filtros administrativos (`AdminListFilters.jsx`) e correção do caminho de importação do módulo `refkey.js`.
+4. **Commits de GPTI (`26ff4b3`, `cad23dd`, `12aef3f`, `8d08241` em `21–22/11`) e Call Final (`30/11`, `atas/2026-11-30.md`) — +4,0h (`1,0h/membro`):** Publicação dos relatórios de M1/M2 e `Feedbacks/`, revisão de rastreabilidade/riscos e call síncrona final de encerramento (`9d79935`, `cdd0eda`).
+5. **Commit `9447569` (01/12/2026), por Matheus Dinis — 0,0h:** Atualização final do `README.md` (não contabilizada em horas por diretriz da gerência).
 
 ---
 
-## 3. Análise de Valor Agregado (EVA) — Atualização Final
+## 3. Análise de Valor Agregado (EVA) — Fechamento Oficial (`CR-06`)
 
-### 3.1 Indicadores Acumulados de Desempenho
+Com a conclusão da responsividade desktop (`5.2`), das correções (`5.4`), da versão final na `main` (`5.5`), da documentação final (`5.6`) e do fechamento contínuo (`1.3`, `1.4`), **todos os 34 pacotes folha da EAP (`05_Dicionario_da_EAP.md` = `490,0h`)** atingiram 100% na **regra `0/100`**, sob a **série oficial única de horas (`CR-06`: `350,0h` AV1 + `143,5h` pós-AV1 = `493,5h`)**:
 
-| Indicador | Sigla | Linha de Base Teórica | Perspectiva Real Efetiva (Horas Síncronas) | Interpretação no Encerramento |
-|---|:---:|:---:|:---:|---|
-| **Orçamento no Término** | $BAC$ | R$ 24.500,00 | R$ 24.500,00 | Orçamento total planejado (490h × R$ 50,00/h). |
-| **Valor Planejado** | $PV$ | R$ 24.500,00 | R$ 24.500,00 | Esforço total previsto para as semanas letivas. |
-| **Valor Agregado** | $EV$ | R$ 24.500,00 | R$ 24.500,00 | 100% das entregas do MVP concluídas e testadas. |
-| **Custo Real Acumulado** | $AC$ | **R$ 18.775,00** | **R$ 8.975,00** | Esforço real despendido ao longo do projeto. |
-| **Variação de Custo** | $CV$ | **+R$ 5.725,00** | **+R$ 15.525,00** | $EV - AC > 0$ (Superávit de 63,4% sobre o $BAC$). |
-| **Variação de Prazo** | $SV$ | **R$ 0,00** | **R$ 0,00** | $EV - PV = 0$ (Cronograma rigorosamente em dia). |
-| **Índice de Custo** | $CPI$ | **1,30** | **2,73** | Para cada R$ 1,00 gasto, gerou-se R$ 2,73 de valor agregado. |
-| **Índice de Prazo** | $SPI$ | **1,00** | **1,00** | Eficiência de cronograma perfeita (100%). |
-| **Estimativa no Término** | $EAC$ | **R$ 18.775,00** | **R$ 8.975,00** | Custo final realizado do projeto. |
-| **Variação no Término** | $VAC$ | **+R$ 5.725,00** | **+R$ 15.525,00** | Saldo orçamentário positivo no encerramento. |
-
-### 3.2 Interpretação dos Indicadores
-- **Prazo Integralmente Cumprido ($SPI = 1,00$ / $SV = \text{R\$ } 0,00$):** Entregas técnicas e documentais finalizadas dentro da janela de conclusão prevista, garantindo antecedência segura frente ao prazo limite de 07/12/2026.
-- **Eficiência Orçamentária Excepcional ($CPI = 2,73$):** Somando os últimos incrementos da equipe de PSW (+3,0h de Matheus Dinis em 25/11, +2,0h de Bernardo Borio em 27/11 e +3,0h de Luciano Damaso em 30/11), o custo real efetivo manteve-se em **R$ 8.975,00** (179,5 horas), gerando economia de **63,4%** frente ao orçamento base de R$ 24.500,00.
+| Indicador | Sigla | Valor Oficial (`01/12`) | Memória de Cálculo / Interpretação |
+|---|:---:|:---:|---|
+| **Orçamento no Término** | $ONT$ ($BAC$) | **R$ 24.500,00** | Soma integral dos 34 pacotes da EAP reconciliada (`490,0h × R$ 50,00/h`). |
+| **Valor Planejado** | $VP$ ($PV$) | **R$ 24.500,00** | 100% da EAP prevista até o término (`490,0h × R$ 50,00/h`). |
+| **Valor Agregado** | $VA$ ($EV$) | **R$ 24.500,00** | Todos os 34 pacotes concluídos pela regra `0/100` (`490,0h × R$ 50,00/h`). |
+| **Custo Real Acumulado** | $CR$ ($AC$) | **R$ 24.675,00** | `350,0h` (AV1 planejadas) + `143,5h` reais pós-AV1 (`74,5h` SR2 + `57,0h` SR3 + `12,0h` SR4) = **`493,5h`**. |
+| **Variação de Custo** | $VC$ ($CV$) | **-R$ 175,00** | $VA - CR = 24.500 - 24.675$ (Excedente de **3,5h**, equivalente a `0,7%` acima do $BAC$). |
+| **Variação de Prazo** | $VPr$ ($SV$) | **R$ 0,00** | $VA - PV = 24.500 - 24.500$ (Cronograma reprogramado via `CR-05` cumprido dentro da janela letiva). |
+| **Índice de Custo** | $IDC$ ($CPI$) | **0,99** | $VA / CR = 24.500 / 24.675$ (`0,9929` — virtualmente no orçamento previsto). |
+| **Índice de Prazo** | $IDP$ ($SPI$) | **1,00** | $VA / VP = 24.500 / 24.500$ (100% do escopo concluído no encerramento). |
+| **Estimativa p/ Término** | $EPT$ ($ETC$) | **R$ 0,00** | Não há pacotes restantes na EAP ($ONT - VA = 0$). |
+| **Estimativa no Término** | $ENT$ ($EAC$) | **R$ 24.675,00** | Custo real definitivo apurado no encerramento ($VNT = -\text{R\$ } 175,00$). |
+| **Consumo da Reserva de Contingência** | — | **3,5h (R$ 175,00)** | Absorvido integralmente pela Reserva de Contingência (`48,0h`), restando **`44,5h` (`R$ 2.225,00`)**. |
 
 ---
 
-## 4. Apontamento de Horas Reais (AC) Pós-Marco 2 e Consolidado Final
+## 4. Apontamento de Horas Reais no Período S15–S16 e Consolidado Final
 
-| Integrante | Papel | Atividades Pós-Marco 2 (17/11 a 01/12) | Horas Período | Horas Totais (AC) | Custo Real Total (R$ 50/h) |
-|---|---|---|:---:|:---:|:---:|
-| **Matheus Dinis Francellino** | Dev / PSW | Commit `3ecb59c` (25/11): design/interface (1h) + correção de bugs (2h); atualização do `README.md` (`9447569`, 0h) | 3,0h | **66,0h** | R$ 3.300,00 |
-| **Bernardo Dias Borio (Bygarde)** | Dev / PSW | Índice único (`#42`), lookup com cache (`#31`) e limite de taxa (`#43`) no Commit `bd0f63d` | 2,0h | **13,5h** | R$ 675,00 |
-| **Luciano Cunha Damaso Mello** | Dev / PSW | Sessão 30/11 (11:30–14:30): pagamento PIX/reembolso admin, reserva atômica, auditoria e `refKey` (`c9ef151`, `d97ad86`, `9cf7cc5`) | 3,0h | **20,0h** | R$ 1.000,00 |
-| **Subtotal Desenvolvimento (PSW)** | **3 devs** | — | **8,0h** | **99,5h** | **R$ 4.975,00** |
-| **Gustavo Andrade de Souza** | GP / GPTI | Call final de encerramento e consolidação documental | 1,0h | **20,0h** | R$ 1.000,00 |
-| **Letícia Mendonça dos Santos** | Gerência / GPTI | Call final de encerramento e conferência da documentação | 1,0h | **20,0h** | R$ 1.000,00 |
-| **Maria Clara Mousinho de Salles** | Gerência / GPTI | Call final de encerramento e validação de critérios de aceite | 1,0h | **20,0h** | R$ 1.000,00 |
-| **Rafael Barrionuevo de Souza** | Gerência / GPTI | Call final de encerramento e verificação de segurança | 1,0h | **20,0h** | R$ 1.000,00 |
-| **Subtotal Gerência (GPTI)** | **4 gerentes** | — | **4,0h** | **80,0h** | **R$ 4.000,00** |
-| **TOTAL GERAL DO PROJETO** | **7 integrantes** | **Semanas S1 a S16 (Encerramento)** | **12,0h** | **179,5h** | **R$ 8.975,00** |
+| Integrante | Subequipe | AV1 (`05/10`, Planejadas) | SR2 (`06/10`–`02/11`) | SR3 (`03/11`–`16/11`) | SR4 (`17/11`–`01/12`) | Total Acumulado (AC) | Custo Total (R$ 50/h) |
+|---|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Matheus Dinis Francellino** | PSW | 50,0h | 29,0h | 34,0h | 3,0h (`3ecb59c`) | **116,0h** | R$ 5.800,00 |
+| **Bernardo Dias Borio** | PSW | 50,0h | 8,5h | 3,0h | 2,0h (`bd0f63d`) | **63,5h** | R$ 3.175,00 |
+| **Luciano Cunha Damaso Mello** | PSW | 50,0h | 9,0h | 8,0h | 3,0h (`30/11`, 3 commits) | **70,0h** | R$ 3.500,00 |
+| **Gustavo Andrade de Souza** | GPTI | 50,0h | 7,0h | 3,0h | 1,0h (`30/11`) | **61,0h** | R$ 3.050,00 |
+| **Letícia Mendonça dos Santos** | GPTI | 50,0h | 7,0h | 3,0h | 1,0h (`30/11`) | **61,0h** | R$ 3.050,00 |
+| **Maria Clara Mousinho de Salles** | GPTI | 50,0h | 7,0h | 3,0h | 1,0h (`30/11`) | **61,0h** | R$ 3.050,00 |
+| **Rafael Barrionuevo de Souza** | GPTI | 50,0h | 7,0h | 3,0h | 1,0h (`30/11`) | **61,0h** | R$ 3.050,00 |
+| **TOTAL GERAL** | **7 membros** | **350,0h** | **74,5h** | **57,0h** | **12,0h** | **493,5h** | **R$ 24.675,00** |
 
-### 4.1 Resumo das Horas Pós-Entrega na PSW
-- **Matheus Dinis:** 29,0h (SR2) + 34,0h (SR3) + **3,0h (SR4 — 25/11: 1h interface + 2h bugs)** = **66,0h** (R$ 3.300,00);
-- **Bernardo Borio (Bygarde):** 8,5h (SR2) + 3,0h (SR3) + **2,0h (SR4 — 27/11)** = **13,5h** (R$ 675,00);
-- **Luciano Damaso (LumeMello):** 9,0h (SR2) + 8,0h (SR3) + **3,0h (SR4 — 30/11, 11:30–14:30)** = **20,0h** (R$ 1.000,00).
+*Nota de decomposição pós-AV1 (`CR-06`):*  
+- **PSW pós-AV1 (`06/10`–`01/12`):** Matheus `66,0h` + Bernardo `13,5h` + Luciano `20,0h` = **99,5h** (`R$ 4.975,00`).  
+- **GPTI síncrono (`06/10`–`01/12`):** `11,0h` × 4 = **44,0h** (`R$ 2.200,00`), estritamente em reuniões síncronas conjuntas e decisões do grupo (que, somadas às `36,0h` síncronas dentro do bloco planejado da AV1, totalizam exatamente **20,0h síncronas por integrante = 80,0h** no semestre).  
+- **Total Acumulado Oficial:** `350,0h` (AV1) + `99,5h` (PSW pós-AV1) + `44,0h` (GPTI pós-AV1) = **493,5h (`R$ 24.675,00`)**.
 
 ---
 
-## 5. Riscos e Questões Abertas
+## 5. Atualização de Riscos, Qualidade e Partes Interessadas
 
-Sem alterações em relação ao `Status_Report_03.md` — **nenhum risco em aberto ou nova ameaça identificada**. Os últimos incrementos técnicos reforçaram ainda mais a estabilidade da interface, a recuperação segura de senha (`3ecb59c`) e a proteção contra concorrência dupla em pagamentos (`bd0f63d`, `c9ef151`, `d97ad86`), consolidando a trilha de auditoria administrativa e o bloqueio automático de reservas expiradas.
+- **Qualidade:** Dos 10 defeitos levantados em `[GERÊNCIA DE TI]/Feedbacks/`, os defeitos críticos funcionais de chat bloqueado/sumindo após aceite, erro ilegível no modal, ausência de autocomplete em `DropAsset` (`GameCombobox.jsx`), formatação BRL, feedback inline por campo, layout desktop e visibilidade básica foram corrigidos entre `c0ccdc3`, `3ecb59c` e `d97ad86` *(com ressalva transparente de que não constam re-capturas pós-correção em `Feedbacks/` nem log salvo de execução de `npm test` contra `TEST_DATABASE_URL`)*.
+- **Partes Interessadas:** Todos os 7 integrantes (3 PSW + 4 GPTI) possuem evidência de commits na `main` ao final do projeto (`26ff4b3`, `cad23dd`, `12aef3f`, `8d08241`, `3ecb59c`, `bd0f63d`, `c9ef151`..`9cf7cc5`, `9447569`, `9d79935`, `cdd0eda`).
+- **Riscos:** Todos os 8 riscos do Plano (`03`, Seção 3.8) e 3 riscos novos encerrados sem pendências abertas; saldo final da reserva de contingência em **`44,5h` (`R$ 2.225,00`)** após absorção do desvio de `3,5h`.
 
 ---
 
 ## 6. Conclusão e Encaminhamento
 
-Com este **Status Report 04**, conclui-se o ciclo de relatórios de acompanhamento periódico do SaveState Market. Toda a consolidação técnica do sistema desenvolvido, análise comparativa de linha de base, lições aprendidas, guia de sustentação e o termo formal de aceite encontram-se no relatório final:
+Este **Status Report 04** encerra o monitoramento periódico. A consolidação definitiva das seis áreas de conhecimento, lições aprendidas, verificação dos critérios do TAP, solicitações de mudança (`CR-01` a `CR-06`), links vivos no GitHub e Termo Formal de Aceite constam em:
 - `08_Relatorio_de_Encerramento_do_Projeto.md`.

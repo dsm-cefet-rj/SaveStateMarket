@@ -9,7 +9,7 @@ Artefato 03: Plano do Projeto
 
 ---
 
-**Grupo:** Grupo 3
+**Grupo:** Grupo 3 (Grupo D)
 
 **Integrantes:**
 - Bernardo Dias Borio  
@@ -54,8 +54,11 @@ O cronograma a seguir detalha as atividades, responsáveis, predecessoras, dura�
 | 2 | Requisitos e Escopo | Letícia Mendonça dos Santos | 1.1 | 2 sem. | 16/08/2026 | 29/08/2026 |
 | 3 | Projeto da Solução | Rafael Barrionuevo de Souza | 2 | 2 sem. | 30/08/2026 | 12/09/2026 |
 | 4.1 | Módulo de Usuários | Matheus Dinis Francellino | 3 | 2 sem. | 13/09/2026 | 26/09/2026 |
-| 4.2 | Catálogo de Jogos | Luciano Cunha Damaso Mello / Bernardo Dias Borio | 3 | 2 sem. | 13/09/2026 | 26/09/2026 |
-| 4.3 | Módulo de Anúncios | Luciano Cunha Damaso Mello / Matheus Dinis Francellino | 4.1; 4.2 | 1.5 sem. | 27/09/2026 | 05/10/2026 |
+| 4.2.1 | Estrutura do Catálogo de Jogos | Luciano Cunha Damaso Mello | 3 | 1 sem. | 13/09/2026 | 20/09/2026 |
+| 4.2.2 | Carga Inicial de Dados do Catálogo | Bernardo Dias Borio | 4.2.1 | 1 sem. | 20/09/2026 | 26/09/2026 |
+| 4.3.1 | Cadastro Assistido do Anúncio | Luciano Cunha Damaso Mello | 4.1; 4.2.1; 4.2.2 | 1 sem. | 27/09/2026 | 01/10/2026 |
+| 4.3.2 | Publicação do Anúncio | Luciano Cunha Damaso Mello | 4.3.1 | 1 sem. | 27/09/2026 | 03/10/2026 |
+| 4.3.3 | Gerenciamento de Anúncios | Luciano Cunha Damaso Mello | 4.3.2 | 0.5 sem. | 01/10/2026 | 05/10/2026 |
 | 4.4 | Pesquisa e Descoberta | Matheus Dinis Francellino | 4.3 | 1 sem. | 27/09/2026 | 05/10/2026 |
 | 4.5 | Benchmark de Preços | Bernardo Dias Borio | 4.4 | 1.5 sem. | 06/10/2026 | 17/10/2026 |
 | 4.6 | Ofertas e Negociação | Luciano Cunha Damaso Mello | 4.4 | 1.5 sem. | 11/10/2026 | 23/10/2026 |
@@ -64,7 +67,9 @@ O cronograma a seguir detalha as atividades, responsáveis, predecessoras, dura�
 | — | Entrega da versão final | Gustavo Andrade de Souza | 5 | 0.5 sem. | 28/10/2026 | 02/11/2026 |
 | — | Encerramento do projeto | Gustavo Andrade de Souza | Entrega | 0.5 sem. | 30/10/2026 | 02/11/2026 |
 
-**Caminho crítico:** 1.1 → 2 → 3 → 4.1 / 4.2 → 4.3 → 4.4 → 4.6 → 4.7 → 5 → Entrega da versão final → Encerramento do projeto (Conclusão contratual em 02/11/2026).
+> *Nota de Atualização (`CR-05`): A tabela acima preserva as datas planejadas da linha de base original (`02/11/2026`). A reprogramação oficial do Marco 2 para `16/11/2026` e do encerramento para `01/12/2026` encontra-se formalizada em `09_Registro_de_Mudancas_CR.md`.*
+
+**Caminho crítico:** 1.1 → 2 → 3 → 4.1 / 4.2 → 4.3 → 4.4 → 4.6 → 4.7 → 5 → Entrega da versão final → Encerramento do projeto (Linha de base original: 02/11/2026; reprogramada via **CR-05** para Marco 2 em **16/11/2026** e encerramento final pós-entrega em **01/12/2026**, dentro da janela letiva até 07/12/2026).
 
 **Folgas identificadas:**
 
@@ -170,13 +175,13 @@ Os riscos serão acompanhados durante o projeto considerando tipo (ameaça ou op
 
 ### Plano de comunicação
 
-| Informação | Responsável | Meio |
-| :--- | :--- | :--- |
-| Andamento do projeto | Gustavo Andrade de Souza | Reuniões semanais e canais internos |
-| Decisões do projeto | Gustavo Andrade de Souza | Reuniões e documentação no repositório |
-| Alterações de escopo | Gustavo Andrade de Souza e Letícia Mendonça dos Santos | Registro formal e discussão em reunião |
-| Artefatos | Rafael Barrionuevo de Souza | Repositório do projeto |
-| Validações acadêmicas | Maria Clara Mousinho de Salles | Apresentações e entregas |
+| Informação | Responsável | Meio / Evidência | Frequência / Marcos |
+| :--- | :--- | :--- | :--- |
+| Andamento do projeto e alinhamentos internos | Gustavo Andrade de Souza | Reuniões síncronas (Discord/WhatsApp), atas em `atas/` e Pipefy Kanban | Semanal e por marcos |
+| Decisões do projeto e deliberações | Gustavo Andrade de Souza | Atas formais em `[GERÊNCIA DE TI]/atas/` e registros em repositório GitHub | Por reunião síncrona (04/10, 27/10, 16/11, 30/11) |
+| Alterações de escopo e linha de base | Gustavo Andrade de Souza e Letícia Mendonça dos Santos | Solicitações de Mudança em `09_Registro_de_Mudancas_CR.md` e Status Reports | Sob demanda |
+| Artefatos e Status Reports | Rafael Barrionuevo de Souza / Equipe GPTI | Repositório GitHub (commits/PRs) e comunicados no ambiente da disciplina (WhatsApp/Discord) | M1 (05/10), SR2 (02/11), SR3/M2 (16/11), SR4/Encerramento (01/12) |
+| Validações acadêmicas e de qualidade | Maria Clara Mousinho de Salles | Apresentações, evidências em `Feedbacks/` e relatórios de verificação | Marcos M1 e M2 e fechamento |
 
 ## 3.10 Gerenciamento dos Recursos
 
@@ -203,11 +208,14 @@ Qualquer alteração significativa deverá ser analisada considerando:
 
 Alterações que comprometam as funcionalidades prioritárias deverão ser postergadas ou submetidas à aprovação do patrocinador.
 
+### Registro Consolidado de Mudanças
+Todas as alterações ocorridas durante a execução — incluindo antecipação de escopo pós-MVP (`CR-01` a `CR-03`), incorporação da área administrativa/reembolsos/auditoria (`CR-04`), reprogramação das datas de corte do Marco 2 (`CR-05`) e reconciliação da EAP de 395h para 490h com adoção da regra `0/100` e série oficial unificada de horas em `493,5h` (`350,0h` planejadas até a AV1 + `143,5h` reais pós-AV1, `CR-06`) — encontram-se formalizadas em `[GERÊNCIA DE TI]/09_Registro_de_Mudancas_CR.md`.
+
 ---
 
 ## Aprovação do Plano do Projeto
 
-**Patrocinador:** Patrocinador do Projeto (Papel de Validação e Aceite Formal)  
+**Patrocinador:** Prof. Dr. Diogo Silveira Mendonça *(Papel de Validação e Aceite Formal)*  
 **Assinatura:** __________________________________________________  
 **Data:** ____ / ____ / ________
 

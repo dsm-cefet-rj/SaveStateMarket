@@ -9,7 +9,7 @@ Artefato 05: Dicionário da Estrutura Analítica do Projeto (EAP)
 
 ---
 
-**Grupo:** Grupo 3
+**Grupo:** Grupo 3 (Grupo D)
 
 **Integrantes:**
 - Bernardo Dias Borio  
@@ -47,7 +47,7 @@ O Dicionário da EAP apresenta a descrição dos principais componentes da estru
 | **Dependências** | --- |
 | **Critério de aceite** | Todos os documentos de gerenciamento previstos devem estar elaborados, revisados e organizados no repositório. |
 | **Prioridade** | MVP |
-| **Estimativa** | 80 horas |
+| **Estimativa** | 160 horas *(reconciliado via CR-06 para fechar 490h do BAC)* |
 
 ### 1.1 — Termo de Abertura
 
@@ -89,7 +89,7 @@ O Dicionário da EAP apresenta a descrição dos principais componentes da estru
 | **Dependências** | 1.2 |
 | **Critério de aceite** | Registros de acompanhamento atualizados ao longo do projeto. |
 | **Prioridade** | MVP |
-| **Estimativa** | 20 horas |
+| **Estimativa** | 85 horas *(reconciliado com S5–S14 de GPTI no Plano Seção 3.3.1)* |
 
 ### 1.4 — Gerenciamento de Riscos
 
@@ -103,7 +103,7 @@ O Dicionário da EAP apresenta a descrição dos principais componentes da estru
 | **Dependências** | 1.2 |
 | **Critério de aceite** | Todos os riscos identificados possuem responsável, estratégia e contingência definidos. |
 | **Prioridade** | MVP |
-| **Estimativa** | 15 horas |
+| **Estimativa** | 30 horas *(reconciliado com S1–S4 e S7–S10 de Riscos no Plano Seção 3.3.1)* |
 
 ---
 
@@ -608,7 +608,7 @@ O Dicionário da EAP apresenta a descrição dos principais componentes da estru
 | **Dependências** | 4.7 (Módulo de Transações) |
 | **Critério de aceite** | Todas as funcionalidades prioritárias (RF01–RF07) devem estar testadas e aprovadas de acordo com os critérios de sucesso. Interface responsiva conforme RNF01. |
 | **Prioridade** | MVP |
-| **Estimativa** | 30 horas |
+| **Estimativa** | 45 horas *(reconciliado via CR-06 para fechar 490h do BAC)* |
 
 ### 5.1 — Testes Funcionais
 
@@ -622,7 +622,7 @@ O Dicionário da EAP apresenta a descrição dos principais componentes da estru
 | **Dependências** | 4.7 |
 | **Critério de aceite** | Todos os requisitos funcionais do MVP foram testados e aprovados. |
 | **Prioridade** | MVP |
-| **Estimativa** | 8 horas |
+| **Estimativa** | 15 horas *(reconciliado via CR-06)* |
 
 ### 5.2 — Testes de Responsividade
 
@@ -650,7 +650,7 @@ O Dicionário da EAP apresenta a descrição dos principais componentes da estru
 | **Dependências** | 5.1; 5.2 |
 | **Critério de aceite** | Fluxo completo (cadastro → anúncio → pesquisa → benchmark → oferta → transação) é executável. |
 | **Prioridade** | MVP |
-| **Estimativa** | 6 horas |
+| **Estimativa** | 10 horas *(reconciliado via CR-06)* |
 
 ### 5.4 — Correção de Falhas
 
@@ -692,7 +692,7 @@ O Dicionário da EAP apresenta a descrição dos principais componentes da estru
 | **Dependências** | 5.5 |
 | **Critério de aceite** | Toda a documentação está organizada e disponível no repositório. |
 | **Prioridade** | MVP |
-| **Estimativa** | 3 horas |
+| **Estimativa** | 7 horas *(reconciliado via CR-06)* |
 
 ---
 
@@ -707,17 +707,21 @@ O repositório contém todos os artefatos desmembrados correspondentes ao Busine
 
 ---
 
-# 9. Considerações Finais
+# 9. Considerações Finais e Regra de Valor Agregado
 
 O Dicionário da EAP consolida a definição formal, as responsabilidades individuais da equipe, as estimativas de esforço e, em especial, os critérios observáveis de aceite para cada pacote de trabalho do SaveState Market.
 
-A priorização rigorosa em torno do MVP e a exclusão formal das funcionalidades de Pós-MVP (chat RF08, perfil RF09 e tickets RF10) da linha de base de gerenciamento asseguram foco e viabilidade de entrega nos prazos estipulados para a disciplina.
+### Reconciliação Orçamentária e Regra de Crédito de Valor Agregado (EV)
+- **Totalização da EAP alinhada ao BAC (`490h` / R$ 24.500,00):** Conforme formalizado na Solicitação de Mudança **CR-06** (`09_Registro_de_Mudancas_CR.md`), as estimativas dos pacotes folha foram reconciliadas para somar exatamente **490 horas** (160h no Pacote 1 + 30h no Pacote 2 + 40h no Pacote 3 + 215h no Pacote 4 + 45h no Pacote 5), eliminando a lacuna anterior de 95h frente à matriz de 35h/semana × 14 semanas do Plano do Projeto.
+- **Regra Única de Crédito (0/100):** Para todo o projeto, adota-se a regra **0/100** por pacote folha da EAP: o pacote credita `horas planejadas × R$ 50,00/h` ao Valor Agregado (`EV`) somente quando cumpre 100% do seu critério observável de aceite na data de corte; pacotes pendentes ou em andamento recebem `R$ 0,00`.
+
+A priorização rigorosa em torno do MVP e o registro formal das expansões pós-MVP e administrativas via Solicitações de Mudança (`CR-01` a `CR-06`) asseguram rastreabilidade completa entre linha de base e entregas.
 
 ---
 
 ## 10. Aprovação do Dicionário da EAP
 
-**Patrocinador:** Patrocinador do Projeto (Papel de Validação e Aceite Formal)  
+**Patrocinador:** Prof. Dr. Diogo Silveira Mendonça *(Papel de Validação e Aceite Formal)*  
 **Assinatura:** __________________________________________________  
 **Data:** ____ / ____ / ________
 

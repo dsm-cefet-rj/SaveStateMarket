@@ -9,7 +9,7 @@ Artefato 02: Termo de Abertura do Projeto (TAP)
 
 ---
 
-**Grupo:** Grupo 3
+**Grupo:** Grupo 3 (Grupo D)
 
 **Integrantes:**
 - Bernardo Dias Borio  
@@ -107,7 +107,7 @@ Os seguintes itens não fazem parte do SaveState Market em nenhuma fase:
 
 | Parte interessada | Interesse | Influência / Impacto |
 | :--- | :--- | :--- |
-| Patrocinador | Viabilizar institucionalmente o projeto, validar entregas estratégicas e emitir o aceite formal dos marcos contratuais (M1 e M2). | Alto impacto e autoridade soberana sobre o aceite e continuidade do projeto. |
+| **Prof. Dr. Diogo Silveira Mendonça** *(Patrocinador)* | Viabilizar institucionalmente o projeto, validar entregas estratégicas e emitir o aceite formal dos marcos contratuais (M1 e M2). | Alto impacto e autoridade soberana sobre o aceite e continuidade do projeto. |
 | Compradores | Encontrar e adquirir mídias físicas usadas com informações suficientes para comparação. | Alto impacto sobre a adoção e utilização da plataforma. |
 | Vendedores | Publicar produtos, definir preços e negociar com compradores. | Alto impacto sobre a quantidade e qualidade dos anúncios. |
 | Equipe do projeto | Planejar, desenvolver, testar e evoluir a plataforma. | Alta influência sobre a execução e os resultados. |
@@ -189,7 +189,7 @@ O projeto poderá ser reavaliado ou ter seu escopo reduzido caso:
 
 ## 2.12 Patrocinador e Gerente do Projeto
 
-**Patrocinador:** Patrocinador do Projeto (Papel de Validação e Aceite Formal)
+**Patrocinador:** Prof. Dr. Diogo Silveira Mendonça *(Papel de Validação e Aceite Formal)*
 
 **Gerente de Projeto:** Gustavo Andrade de Souza
 
@@ -212,11 +212,17 @@ Decisões que impliquem alterações significativas no escopo, objetivos, prazos
 
 ---
 
+### Adendo de Rastreabilidade e Controle de Mudanças
+
+As alterações de escopo, reprogramação de marcos e reconciliações da linha de base ocorridas durante a execução do projeto (`CR-01` a `CR-06`) — preservando intacto o registro original deste Termo de Abertura — encontram-se formalmente consolidadas em `[GERÊNCIA DE TI]/09_Registro_de_Mudancas_CR.md`.
+
+---
+
 ## Aprovação do Termo de Abertura do Projeto
 
 A aprovação formal deste documento autoriza oficialmente o início das atividades de execução e alocação dos recursos previstos no projeto SaveState Market.
 
-**Patrocinador:** Patrocinador do Projeto (Papel de Validação e Aceite Formal)  
+**Patrocinador:** Prof. Dr. Diogo Silveira Mendonça *(Papel de Validação e Aceite Formal)*  
 **Assinatura:** __________________________________________________  
 **Data:** ____ / ____ / ________
 
